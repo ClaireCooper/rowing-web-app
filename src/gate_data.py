@@ -1,6 +1,9 @@
 from dataclasses import dataclass
+from typing import Annotated
 
 import numpy as np
+import numpy.typing as npt
+from scipy.interpolate import CubicSpline
 from strictly_typed_pandas import DataSet
 
 
@@ -216,3 +219,16 @@ class GateData:
         stroke_ids = np.cumsum(new_strokes) - 1
         periodic_df["StrokeIdx"] = stroke_ids
         return periodic_df  # type: ignore
+
+    @classmethod
+    def interpolate_column[N](
+        cls, periodic_df: DataSet[PeriodicSchemaWithStrokeIds], *, column: str
+    ) -> Annotated[npt.NDArray[np.float64], (N, 100)]:
+        """Interpolate values in `column` to equivalent normalized times on every stroke."""
+        time = periodic_df.NormalizedTime + periodic_df.StrokeIdx * 100
+        values = periodic_df[column]
+        spline = CubicSpline(time, values)
+        num_strokes = periodic_df.StrokeIdx.max() + 1
+        time_samples = np.arange(100 * num_strokes)
+        interpolated_values: np.ndarray = spline(time_samples)
+        return interpolated_values.reshape(num_strokes, 100)
