@@ -180,4 +180,5 @@ class GateData:
     aperiodic: DataSet[AperiodicSchema]
 
     def calculate_strokes(self) -> int:
+        """Calculates number of strokes."""
         return len(self.aperiodic)
