@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+
 from strictly_typed_pandas import DataSet
 
 
