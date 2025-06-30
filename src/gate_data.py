@@ -182,3 +182,7 @@ class GateData:
     def calculate_strokes(self) -> int:
         """Calculates number of strokes."""
         return len(self.aperiodic)
+
+    def calculate_distance(self) -> float:
+        """Calculates distance travelled."""
+        return self.periodic.Distance.max() - self.periodic.Distance.min()
