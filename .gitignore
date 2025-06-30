@@ -1,7 +1,8 @@
 # Excel files
 *.csv
+*.csv#
 *.xlsx
-!test_data/**
+!test_data/*.csv
 
 ### PyCharm ###
 # Covers JetBrains IDEs: IntelliJ, RubyMine, PhpStorm, AppCode, PyCharm, CLion, Android Studio, WebStorm and Rider
