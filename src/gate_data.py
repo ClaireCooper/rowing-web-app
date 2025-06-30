@@ -195,3 +195,9 @@ class GateData:
     def calculate_power(self) -> float:
         """Calculates the average power (in watts)."""
         return self.aperiodic.AveragePower.mean()
+
+    def trim_to_full_strokes(self) -> DataSet[PeriodicSchema]:
+        """Trims periodic data to only include full strokes (returns a view)."""
+        start_index = self.periodic.NormalizedTime.eq(0).idxmax()
+        end_index = self.periodic.NormalizedTime[::-1].eq(0).idxmax() - 1
+        return self.periodic.iloc[start_index : end_index + 1]

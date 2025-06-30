@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 
 from .gate_data import GateData
 
@@ -21,3 +22,10 @@ def test_calculate_duration(gate_data: GateData):
 def test_calculate_power(gate_data: GateData):
     expected_power = 229.6
     assert np.isclose(expected_power, gate_data.calculate_power(), atol=0.1)
+
+
+def test_trim_to_full_strokes(gate_data: GateData):
+    expected_start_index = 32
+    expected_end_index = 454
+    expected_data_frame = gate_data.periodic.iloc[expected_start_index : expected_end_index + 1]
+    pd.testing.assert_frame_equal(expected_data_frame, gate_data.trim_to_full_strokes())
