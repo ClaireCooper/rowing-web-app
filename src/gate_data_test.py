@@ -28,3 +28,8 @@ def test_calculate_strokes(gate_data: GateData):
 def test_calculate_distance(gate_data: GateData):
     expected_distance = 59.25
     assert np.isclose(expected_distance, gate_data.calculate_distance(), atol=0.01)
+
+
+def test_calculate_time(gate_data: GateData):
+    expected_time = 9.98
+    assert np.isclose(expected_time, gate_data.calculate_time(), atol=0.01)

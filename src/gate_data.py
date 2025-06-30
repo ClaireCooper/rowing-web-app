@@ -184,5 +184,9 @@ class GateData:
         return len(self.aperiodic)
 
     def calculate_distance(self) -> float:
-        """Calculates distance travelled."""
+        """Calculates distance travelled (in metres)."""
         return self.periodic.Distance.max() - self.periodic.Distance.min()
+
+    def calculate_time(self) -> float:
+        """Calculates the duration (in seconds)."""
+        return (self.periodic.Time.max() - self.periodic.Time.min()) / 1000
