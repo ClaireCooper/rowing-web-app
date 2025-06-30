@@ -13,9 +13,9 @@ def test_calculate_distance(gate_data: GateData):
     assert np.isclose(expected_distance, gate_data.calculate_distance(), atol=0.01)
 
 
-def test_calculate_time(gate_data: GateData):
-    expected_time = 9.98
-    assert np.isclose(expected_time, gate_data.calculate_time(), atol=0.01)
+def test_calculate_duration(gate_data: GateData):
+    expected_duration = 9.98
+    assert np.isclose(expected_duration, gate_data.calculate_duration(), atol=0.01)
 
 
 def test_calculate_power(gate_data: GateData):

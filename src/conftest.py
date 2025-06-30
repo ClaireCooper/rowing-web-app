@@ -5,6 +5,7 @@ import pytest
 from strictly_typed_pandas import DataSet
 
 from .gate_data import AperiodicSchema, GateData, PeriodicSchema
+from .piece_summary import PieceSummary
 
 
 @pytest.fixture
@@ -13,3 +14,8 @@ def gate_data() -> GateData:
     periodic_df: DataSet[PeriodicSchema] = pd.read_csv(os.path.join(test_folder, "periodic.csv"))  # type: ignore
     aperiodic_df: DataSet[AperiodicSchema] = pd.read_csv(os.path.join(test_folder, "aperiodic.csv"))  # type: ignore
     return GateData(periodic=periodic_df, aperiodic=aperiodic_df)
+
+
+@pytest.fixture
+def piece_summary() -> PieceSummary:
+    return PieceSummary(num_strokes=5, distance=59.25, duration=9.98, avg_power=229.6)
