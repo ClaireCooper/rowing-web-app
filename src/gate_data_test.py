@@ -27,5 +27,19 @@ def test_calculate_power(gate_data: GateData):
 def test_trim_to_full_strokes(gate_data: GateData):
     expected_start_index = 32
     expected_end_index = 454
-    expected_data_frame = gate_data.periodic.iloc[expected_start_index : expected_end_index + 1]
+    expected_data_frame = gate_data.periodic.iloc[
+        expected_start_index : expected_end_index + 1
+    ].reset_index(drop=True)
     pd.testing.assert_frame_equal(expected_data_frame, gate_data.trim_to_full_strokes())
+
+
+def test_unique_stroke_ids(gate_data: GateData):
+    index = 0
+    trimmed_df = gate_data.trim_to_full_strokes()
+    periodic_df = gate_data.add_stroke_ids(trimmed_df)
+    assert periodic_df.loc[0, "StrokeIdx"] == 0
+    for row in periodic_df.itertuples():
+        if row.Index != 0 and row.NormalizedTime == 0:
+            index += 1
+        assert index == row.StrokeIdx
+    assert len(trimmed_df) == len(periodic_df)

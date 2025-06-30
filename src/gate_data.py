@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+import numpy as np
 from strictly_typed_pandas import DataSet
 
 
@@ -36,6 +37,10 @@ class PeriodicSchema:
     PitchAngle: float
     YawAngle: float
     NormalizedTime: float
+
+
+class PeriodicSchemaWithStrokeIds(PeriodicSchema):
+    StrokeIdx: int
 
 
 class AperiodicSchema:
@@ -200,4 +205,14 @@ class GateData:
         """Trims periodic data to only include full strokes (returns a view)."""
         start_index = self.periodic.NormalizedTime.eq(0).idxmax()
         end_index = self.periodic.NormalizedTime[::-1].eq(0).idxmax() - 1
-        return self.periodic.iloc[start_index : end_index + 1]
+        return self.periodic.iloc[start_index : end_index + 1].reset_index(drop=True)
+
+    @classmethod
+    def add_stroke_ids(
+        cls, periodic_df: DataSet[PeriodicSchema]
+    ) -> DataSet[PeriodicSchemaWithStrokeIds]:
+        """Add stroke ids to periodic data (modifies periodic data)."""
+        new_strokes = periodic_df.NormalizedTime.eq(0)
+        stroke_ids = np.cumsum(new_strokes) - 1
+        periodic_df["StrokeIdx"] = stroke_ids
+        return periodic_df  # type: ignore
