@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 from .gate_data import GateData
 
@@ -36,10 +37,28 @@ def test_trim_to_full_strokes(gate_data: GateData):
 def test_unique_stroke_ids(gate_data: GateData):
     index = 0
     trimmed_df = gate_data.trim_to_full_strokes()
-    periodic_df = gate_data.add_stroke_ids(trimmed_df)
+    periodic_df = GateData.add_stroke_ids(trimmed_df)
     assert periodic_df.loc[0, "StrokeIdx"] == 0
     for row in periodic_df.itertuples():
         if row.Index != 0 and row.NormalizedTime == 0:
             index += 1
         assert index == row.StrokeIdx
+    assert index == 4
     assert len(trimmed_df) == len(periodic_df)
+
+
+@pytest.mark.parametrize("column", ["Accel", "Speed"])
+def test_interpolate_column(gate_data: GateData, column: str):
+    trimmed_df = gate_data.trim_to_full_strokes()
+    periodic_df = gate_data.add_stroke_ids(trimmed_df)
+    interpolated_data = GateData.interpolate_column(periodic_df, column=column)
+    assert (5, 100) == interpolated_data.shape
+    score = 0
+    for row in periodic_df.itertuples():
+        score += np.isclose(
+            getattr(row, column),
+            interpolated_data[row.StrokeIdx, int(row.NormalizedTime)],
+            atol=1.0,
+        )
+    # Check it works 95% of the time.
+    assert score / len(periodic_df) > 0.95
