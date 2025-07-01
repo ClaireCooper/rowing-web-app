@@ -64,8 +64,32 @@ def test_interpolate_column(gate_data: GateData, column: str):
     assert score / len(periodic_df) > 0.95
 
 
-def test_average_interpolated_data(gate_data: GateData):
+def test_avg_interpolated_data():
     interpolated_data = np.arange(500, dtype=np.float64).reshape(5, 100)
-    avg_sample_data = GateData.average_interpolated_data(interpolated_data)
+    avg_sample_data = GateData.avg_interpolated_data(interpolated_data)
     assert (100,) == avg_sample_data.shape
     np.testing.assert_almost_equal(np.arange(200, 300, dtype=np.float64), avg_sample_data)
+
+
+def test_avg_gate_angles(gate_data: GateData):
+    trimmed_data = gate_data.trim_to_full_strokes()
+    data_with_stroke_ids = GateData.add_stroke_ids(trimmed_data)
+    cp_data_with_stroke_ids = data_with_stroke_ids.copy()
+    avg_gate_angles = GateData.add_avg_gate_angles(data_with_stroke_ids)
+    pd.testing.assert_frame_equal(
+        cp_data_with_stroke_ids, avg_gate_angles.drop(columns=["AvgGateAngle"])
+    )
+    for row in avg_gate_angles.itertuples():
+        avg_gate_angle = np.mean(
+            [
+                row.GateAngle_1,
+                row.GateAngle_2,
+                row.GateAngle_3,
+                row.GateAngle_4,
+                row.GateAngle_5,
+                row.GateAngle_6,
+                row.GateAngle_7,
+                row.GateAngle_8,
+            ]
+        )
+        assert np.isclose(avg_gate_angle, row.AvgGateAngle)

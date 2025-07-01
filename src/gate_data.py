@@ -183,6 +183,10 @@ class AperiodicSchema:
     AveragePower: int
 
 
+class PeriodicSchemaWithStrokeIdsAndAvgGateAngles(PeriodicSchemaWithStrokeIds):
+    AvgGateAngle: float
+
+
 @dataclass(kw_only=True)
 class GateData:
     periodic: DataSet[PeriodicSchema]
@@ -214,7 +218,7 @@ class GateData:
     def add_stroke_ids(
         cls, periodic_df: DataSet[PeriodicSchema]
     ) -> DataSet[PeriodicSchemaWithStrokeIds]:
-        """Add stroke ids to periodic data (modifies periodic data)."""
+        """Add stroke ids to periodic data (modifies `periodic_df`)."""
         new_strokes = periodic_df.NormalizedTime.eq(0)
         stroke_ids = np.cumsum(new_strokes) - 1
         periodic_df["StrokeIdx"] = stroke_ids
@@ -234,7 +238,19 @@ class GateData:
         return interpolated_values.reshape(num_strokes, 100)
 
     @classmethod
-    def average_interpolated_data[N](
+    def avg_interpolated_data[N](
         cls, interpolated_data: Annotated[npt.NDArray[np.float64], (N, 100)]
     ) -> Annotated[npt.NDArray[np.float64], 100]:
+        """Average interpolated data across strokes."""
         return interpolated_data.mean(0)
+
+    @classmethod
+    def add_avg_gate_angles(
+        cls, periodic_df: DataSet[PeriodicSchemaWithStrokeIds]
+    ) -> DataSet[PeriodicSchemaWithStrokeIdsAndAvgGateAngles]:
+        """Add column for average gate angles across crew (modifies `periodic_df`)."""
+        gate_angle_columns = [
+            column for column in periodic_df.columns if column.startswith("GateAngle_")
+        ]
+        periodic_df["AvgGateAngle"] = periodic_df[gate_angle_columns].mean(axis="columns")
+        return periodic_df  # type: ignore
