@@ -57,8 +57,15 @@ def test_interpolate_column(gate_data: GateData, column: str):
     for row in periodic_df.itertuples():
         score += np.isclose(
             getattr(row, column),
-            interpolated_data[row.StrokeIdx, int(row.NormalizedTime)],
+            interpolated_data[row.StrokeIdx, int(row.NormalizedTime)],  # type: ignore
             atol=1.0,
         )
     # Check it works 95% of the time.
     assert score / len(periodic_df) > 0.95
+
+
+def test_average_interpolated_data(gate_data: GateData):
+    interpolated_data = np.arange(500, dtype=np.float64).reshape(5, 100)
+    avg_sample_data = GateData.average_interpolated_data(interpolated_data)
+    assert (100,) == avg_sample_data.shape
+    np.testing.assert_almost_equal(np.arange(200, 300, dtype=np.float64), avg_sample_data)

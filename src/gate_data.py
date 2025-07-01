@@ -232,3 +232,9 @@ class GateData:
         time_samples = np.arange(100 * num_strokes)
         interpolated_values: np.ndarray = spline(time_samples)
         return interpolated_values.reshape(num_strokes, 100)
+
+    @classmethod
+    def average_interpolated_data[N](
+        cls, interpolated_data: Annotated[npt.NDArray[np.float64], (N, 100)]
+    ) -> Annotated[npt.NDArray[np.float64], 100]:
+        return interpolated_data.mean(0)
