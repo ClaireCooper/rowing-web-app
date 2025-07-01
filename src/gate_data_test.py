@@ -81,15 +81,17 @@ def test_avg_gate_angles(gate_data: GateData):
     )
     for row in avg_gate_angles.itertuples():
         avg_gate_angle = np.mean(
-            [
-                row.GateAngle_1,
-                row.GateAngle_2,
-                row.GateAngle_3,
-                row.GateAngle_4,
-                row.GateAngle_5,
-                row.GateAngle_6,
-                row.GateAngle_7,
-                row.GateAngle_8,
-            ]
+            np.array(
+                [
+                    row.GateAngle_1,
+                    row.GateAngle_2,
+                    row.GateAngle_3,
+                    row.GateAngle_4,
+                    row.GateAngle_5,
+                    row.GateAngle_6,
+                    row.GateAngle_7,
+                    row.GateAngle_8,
+                ]
+            )
         )
-        assert np.isclose(avg_gate_angle, row.AvgGateAngle)
+        assert np.isclose(avg_gate_angle, row.AvgGateAngle)  # type: ignore
