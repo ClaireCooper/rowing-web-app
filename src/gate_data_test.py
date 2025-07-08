@@ -164,3 +164,39 @@ def test_rename_repeated_columns():
 
     clean_df = GateData.rename_repeated_columns(dirty_df)
     pd.testing.assert_frame_equal(expected_clean_df, clean_df)
+
+
+def test_remove_spaces_from_column_names():
+    dirty_df = pd.DataFrame(
+        columns=[
+            "Time",
+            "Option A_1",
+            "Option A_2",
+            "Option A_3",
+            "Column B_1",
+            "Column B_2",
+            "Column B_3",
+            "NoSpaces",
+            "Harry Hippo",
+        ],
+        data=[
+            [1203, 0, 3, 6, 7.5, 4.5, 5.0, "4562", "5641"],
+        ],
+    )
+    expected_columns = [
+        "Time",
+        "OptionA_1",
+        "OptionA_2",
+        "OptionA_3",
+        "ColumnB_1",
+        "ColumnB_2",
+        "ColumnB_3",
+        "NoSpaces",
+        "HarryHippo",
+    ]
+    expected_clean_df = pd.DataFrame(
+        columns=expected_columns,
+        data=dirty_df.values,
+    )
+    clean_df = GateData.remove_spaces_from_column_names(dirty_df)
+    pd.testing.assert_frame_equal(expected_clean_df, clean_df)

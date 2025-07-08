@@ -223,6 +223,11 @@ class GateData:
             .convert_dtypes()
         )
 
+    @classmethod
+    def remove_spaces_from_column_names(cls, df: pd.DataFrame) -> pd.DataFrame:
+        """Removes spaces from all column names."""
+        return pd.DataFrame(columns=df.columns.str.replace(" ", ""), data=df.values)
+
     def calculate_strokes(self) -> int:
         """Calculates number of strokes."""
         return len(self.aperiodic)
