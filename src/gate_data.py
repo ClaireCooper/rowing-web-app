@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import functools
 import io
 from typing import Annotated
 
@@ -204,6 +205,23 @@ class GateData:
             raise e
         df = df.dropna(axis="columns", how="all")
         return df
+
+    @classmethod
+    def rename_repeated_columns(cls, df: pd.DataFrame) -> pd.DataFrame:
+        """Renames all columns that are repeated across seats to end in `_[seatnumber]`
+        and deletes first row."""
+        first_row = df.iloc[0]
+        data = df.drop(index=0).values
+        columns = [column.split(".")[0] for column in df.columns]
+        columns = [
+            column if pd.isna(seat) or seat == "Boat" else f"{column}_{int(seat)}"
+            for column, seat in zip(columns, first_row, strict=True)
+        ]
+        return (
+            pd.DataFrame(data=data, columns=columns)
+            .apply(functools.partial(pd.to_numeric), axis="columns")  # type: ignore
+            .convert_dtypes()
+        )
 
     def calculate_strokes(self) -> int:
         """Calculates number of strokes."""

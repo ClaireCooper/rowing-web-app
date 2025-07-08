@@ -118,13 +118,13 @@ def test_load_jagged_csv_section():
 def test_load_valid_csv_section():
     body = textwrap.dedent("""
     Time,a,a,a,b,b,b,c,d,e
-    1200,1,2,3,1,2,3,boat,boat,boat
+    1200,1,2,3,1,2,3,Boat,Boat,Boat
     1203,0,3,6,7,4,5,4562,5641,23.5
     """)
     expected_df = pd.DataFrame(
         columns=["Time", "a", "a.1", "a.2", "b", "b.1", "b.2", "c", "d", "e"],
         data=[
-            [1200, 1, 2, 3, 1, 2, 3, "boat", "boat", "boat"],
+            [1200, 1, 2, 3, 1, 2, 3, "Boat", "Boat", "Boat"],
             [1203, 0, 3, 6, 7, 4, 5, "4562", "5641", "23.5"],
         ],
     )
@@ -134,14 +134,33 @@ def test_load_valid_csv_section():
 def test_load_valid_csv_section_with_extra_empty_columns():
     body = textwrap.dedent("""
     Time,a,a,a,b,b,b,c,d,e,,,
-    1200,1,2,3,1,2,3,boat,boat,boat,,,
+    ,1,2,3,1,2,3,Boat,Boat,Boat,,,
     1203,0,3,6,7,4,5,4562,5641,23.5,,,
     """)
     expected_df = pd.DataFrame(
         columns=["Time", "a", "a.1", "a.2", "b", "b.1", "b.2", "c", "d", "e"],
         data=[
-            [1200, 1, 2, 3, 1, 2, 3, "boat", "boat", "boat"],
+            [None, 1, 2, 3, 1, 2, 3, "Boat", "Boat", "Boat"],
             [1203, 0, 3, 6, 7, 4, 5, "4562", "5641", "23.5"],
         ],
     )
     pd.testing.assert_frame_equal(expected_df, GateData.load_csv_section(body))
+
+
+def test_rename_repeated_columns():
+    dirty_df = pd.DataFrame(
+        columns=["Time", "a", "a.1", "a.2", "b", "b.1", "b.2", "c", "d"],
+        data=[
+            [None, 1, 2, 3, 1, 2, 3, "Boat", "Boat"],
+            [1203, 0, 3, 6, 7.5, 4.5, 5.0, "4562", "5641"],
+        ],
+    )
+    expected_clean_df = pd.DataFrame(
+        columns=["Time", "a_1", "a_2", "a_3", "b_1", "b_2", "b_3", "c", "d"],
+        data=[
+            [1203, 0, 3, 6, 7.5, 4.5, 5.0, 4562, 5641],
+        ],
+    ).convert_dtypes()
+
+    clean_df = GateData.rename_repeated_columns(dirty_df)
+    pd.testing.assert_frame_equal(expected_clean_df, clean_df)
