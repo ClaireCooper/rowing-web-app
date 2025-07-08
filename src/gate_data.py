@@ -1,8 +1,10 @@
 from dataclasses import dataclass
+import io
 from typing import Annotated
 
 import numpy as np
 import numpy.typing as npt
+import pandas as pd
 from scipy.interpolate import CubicSpline
 from strictly_typed_pandas import DataSet
 
@@ -191,6 +193,17 @@ class PeriodicSchemaWithStrokeIdsAndAvgGateAngles(PeriodicSchemaWithStrokeIds):
 class GateData:
     periodic: DataSet[PeriodicSchema]
     aperiodic: DataSet[AperiodicSchema]
+
+    @classmethod
+    def load_csv_section(cls, body: str) -> pd.DataFrame:
+        """Load section of csv data to a dataframe. May raise `ParserError` or `EmptyDataError`."""
+        file = io.StringIO(body)
+        try:
+            df = pd.read_csv(file, low_memory=False)
+        except (pd.errors.ParserError, pd.errors.EmptyDataError) as e:
+            raise e
+        df = df.dropna(axis="columns", how="all")
+        return df
 
     def calculate_strokes(self) -> int:
         """Calculates number of strokes."""

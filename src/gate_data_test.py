@@ -1,3 +1,5 @@
+import textwrap
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -95,3 +97,51 @@ def test_avg_gate_angles(gate_data: GateData):
             )
         )
         assert np.isclose(avg_gate_angle, row.AvgGateAngle)  # type: ignore
+
+
+def test_load_empty_csv_section():
+    body = ""
+    with pytest.raises(pd.errors.EmptyDataError):
+        GateData.load_csv_section(body)
+
+
+def test_load_jagged_csv_section():
+    body = textwrap.dedent("""
+    head1,head2,head3
+    0,a,b,c
+    1,d,e,f,
+    """)
+    with pytest.raises(pd.errors.ParserError):
+        GateData.load_csv_section(body)
+
+
+def test_load_valid_csv_section():
+    body = textwrap.dedent("""
+    Time,a,a,a,b,b,b,c,d,e
+    1200,1,2,3,1,2,3,boat,boat,boat
+    1203,0,3,6,7,4,5,4562,5641,23.5
+    """)
+    expected_df = pd.DataFrame(
+        columns=["Time", "a", "a.1", "a.2", "b", "b.1", "b.2", "c", "d", "e"],
+        data=[
+            [1200, 1, 2, 3, 1, 2, 3, "boat", "boat", "boat"],
+            [1203, 0, 3, 6, 7, 4, 5, "4562", "5641", "23.5"],
+        ],
+    )
+    pd.testing.assert_frame_equal(expected_df, GateData.load_csv_section(body))
+
+
+def test_load_valid_csv_section_with_extra_empty_columns():
+    body = textwrap.dedent("""
+    Time,a,a,a,b,b,b,c,d,e,,,
+    1200,1,2,3,1,2,3,boat,boat,boat,,,
+    1203,0,3,6,7,4,5,4562,5641,23.5,,,
+    """)
+    expected_df = pd.DataFrame(
+        columns=["Time", "a", "a.1", "a.2", "b", "b.1", "b.2", "c", "d", "e"],
+        data=[
+            [1200, 1, 2, 3, 1, 2, 3, "boat", "boat", "boat"],
+            [1203, 0, 3, 6, 7, 4, 5, "4562", "5641", "23.5"],
+        ],
+    )
+    pd.testing.assert_frame_equal(expected_df, GateData.load_csv_section(body))
