@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 import functools
 import io
+import re
 from typing import Annotated
 
 import numpy as np
@@ -212,7 +213,7 @@ class GateData:
         and deletes first row."""
         first_row = df.iloc[0]
         data = df.drop(index=0).values
-        columns = [column.split(".")[0] for column in df.columns]
+        columns = [re.sub(r"\.\d+$", "", column) for column in df.columns]
         columns = [
             column if pd.isna(seat) or seat == "Boat" else f"{column}_{int(seat)}"
             for column, seat in zip(columns, first_row, strict=True)

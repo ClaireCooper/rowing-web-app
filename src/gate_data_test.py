@@ -149,14 +149,34 @@ def test_load_valid_csv_section_with_extra_empty_columns():
 
 def test_rename_repeated_columns():
     dirty_df = pd.DataFrame(
-        columns=["Time", "a", "a.1", "a.2", "b", "b.1", "b.2", "c", "d"],
+        columns=[
+            "Time",
+            "a",
+            "a.1",
+            "a.2",
+            "Angle 0.7 F",
+            "Angle 0.7 F.1",
+            "Angle 0.7 F.2",
+            "c",
+            "d",
+        ],
         data=[
             [None, 1, 2, 3, 1, 2, 3, "Boat", "Boat"],
             [1203, 0, 3, 6, 7.5, 4.5, 5.0, "4562", "5641"],
         ],
     )
     expected_clean_df = pd.DataFrame(
-        columns=["Time", "a_1", "a_2", "a_3", "b_1", "b_2", "b_3", "c", "d"],
+        columns=[
+            "Time",
+            "a_1",
+            "a_2",
+            "a_3",
+            "Angle 0.7 F_1",
+            "Angle 0.7 F_2",
+            "Angle 0.7 F_3",
+            "c",
+            "d",
+        ],
         data=[
             [1203, 0, 3, 6, 7.5, 4.5, 5.0, 4562, 5641],
         ],
