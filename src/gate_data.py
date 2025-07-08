@@ -229,6 +229,16 @@ class GateData:
         """Removes spaces from all column names."""
         return pd.DataFrame(columns=df.columns.str.replace(" ", ""), data=df.values)
 
+    @classmethod
+    def replace_invalid_characters_in_column_names(cls, df: pd.DataFrame) -> pd.DataFrame:
+        """Replaces invalid characters in column names."""
+        return pd.DataFrame(
+            columns=df.columns.str.replace("#", "Number")
+            .str.replace(".", "_")
+            .str.replace("/", "Per"),
+            data=df.values,
+        )
+
     def calculate_strokes(self) -> int:
         """Calculates number of strokes."""
         return len(self.aperiodic)

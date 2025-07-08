@@ -220,3 +220,39 @@ def test_remove_spaces_from_column_names():
     )
     clean_df = GateData.remove_spaces_from_column_names(dirty_df)
     pd.testing.assert_frame_equal(expected_clean_df, clean_df)
+
+
+def test_replace_invalid_characters_in_column_names():
+    dirty_df = pd.DataFrame(
+        columns=[
+            "Time",
+            "#OptionA_1",
+            "#OptionA_2",
+            "#OptionA_3",
+            "Column0.7B_1",
+            "Column0.7B_2",
+            "Column0.7B_3",
+            "No/Spaces",
+            "HarryHippo",
+        ],
+        data=[
+            [1203, 0, 3, 6, 7.5, 4.5, 5.0, "4562", "5641"],
+        ],
+    )
+    expected_columns = [
+        "Time",
+        "NumberOptionA_1",
+        "NumberOptionA_2",
+        "NumberOptionA_3",
+        "Column0_7B_1",
+        "Column0_7B_2",
+        "Column0_7B_3",
+        "NoPerSpaces",
+        "HarryHippo",
+    ]
+    expected_clean_df = pd.DataFrame(
+        columns=expected_columns,
+        data=dirty_df.values,
+    )
+    clean_df = GateData.replace_invalid_characters_in_column_names(dirty_df)
+    pd.testing.assert_frame_equal(expected_clean_df, clean_df)
