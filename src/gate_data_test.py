@@ -256,3 +256,36 @@ def test_replace_invalid_characters_in_column_names():
     )
     clean_df = GateData.replace_invalid_characters_in_column_names(dirty_df)
     pd.testing.assert_frame_equal(expected_clean_df, clean_df)
+
+
+def test_renormalize_time():
+    df = pd.DataFrame(
+        columns=["RegularTime", "NormalizedTime"],
+        data=[
+            [0.0, -50.0],
+            [10.0, -30.0],
+            [20.0, -5.0],
+            [30.0, 25.0],
+            [40.0, 45.0],
+            [50.0, -49.8],
+            [60.0, 0.0],
+            [70.0, 49.8],
+        ],
+    )
+
+    renormalized_df = GateData.renormalize_time(df)
+    expected_df = pd.DataFrame(
+        columns=["RegularTime", "NormalizedTime"],
+        data=[
+            [0.0, 50.0],
+            [10.0, 70.0],
+            [20.0, 95.0],
+            [30.0, 25.0],
+            [40.0, 45.0],
+            [50.0, 50.2],
+            [60.0, 0.0],
+            [70.0, 49.8],
+        ],
+    )
+
+    pd.testing.assert_frame_equal(expected_df, renormalized_df)

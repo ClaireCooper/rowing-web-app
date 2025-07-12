@@ -301,3 +301,9 @@ class GateData:
         ]
         periodic_df["AvgGateAngle"] = periodic_df[gate_angle_columns].mean(axis="columns")
         return periodic_df  # type: ignore
+
+    @classmethod
+    def renormalize_time(cls, df: pd.DataFrame) -> pd.DataFrame:
+        """Update the `NormalizedTime` column to be in range [0, 100]."""
+        df.loc[df.NormalizedTime < 0, "NormalizedTime"] += 100
+        return df
