@@ -53,7 +53,7 @@ def test_unique_stroke_ids(gate_data: GateData):
 @pytest.mark.parametrize("column", ["Accel", "Speed"])
 def test_interpolate_column(gate_data: GateData, column: str):
     trimmed_df = gate_data.trim_to_full_strokes()
-    periodic_df = GateData.add_stroke_ids(trimmed_df)
+    periodic_df = gate_data.add_stroke_ids(trimmed_df)
     interpolated_data = GateData.interpolate_column(periodic_df, column=column)
     assert (5, 100) == interpolated_data.shape
     score = 0
@@ -287,20 +287,77 @@ def test_renormalize_time_with_missing_column():
     pd.testing.assert_frame_equal(expected_df, renormalized_df)
 
 
+def test_zero_distance():
+    df = pd.DataFrame(
+        columns=["Distance", "Speed"],
+        data=[
+            [100.0, 10.0],
+            [120.0, 10.0],
+            [154.0, 10.0],
+            [200.0, 10.0],
+        ],
+    )
+
+    zeroed_df = GateData.zero_distance(df)
+
+    expected_df = pd.DataFrame(
+        columns=["Distance", "Speed"],
+        data=[
+            [0.0, 10.0],
+            [20.0, 10.0],
+            [54.0, 10.0],
+            [100.0, 10.0],
+        ],
+    )
+
+    pd.testing.assert_frame_equal(expected_df, zeroed_df)
+
+
+def test_zero_distance_with_missing_column():
+    df = pd.DataFrame(
+        columns=["NormalizedDistance", "Speed"],
+        data=[
+            [100.0, 10.0],
+            [120.0, 10.0],
+            [154.0, 10.0],
+            [200.0, 10.0],
+        ],
+    )
+
+    zeroed_df = GateData.zero_distance(df)
+
+    expected_df = pd.DataFrame(
+        columns=["NormalizedDistance", "Speed"],
+        data=[
+            [100.0, 10.0],
+            [120.0, 10.0],
+            [154.0, 10.0],
+            [200.0, 10.0],
+        ],
+    )
+
+    pd.testing.assert_frame_equal(expected_df, zeroed_df)
+
+
 def test_clean_section():
     df = pd.DataFrame(
-        columns=["#Strokes", "Row 0.8F_1", "Row 0.8F_2", "Normalized Time"],
+        columns=["#Strokes", "Row 0.8F_1", "Row 0.8F_2", "Normalized Time", "Distance"],
         data=[
-            [10, 1.3, 1.5, -49.6],
-            [10, 1.4, 1.6, -30.8],
-            [10, 1.5, 1.7, 0],
-            [10, 1.6, 1.8, 29.3],
+            [10, 1.3, 1.5, -49.6, 50.0],
+            [10, 1.4, 1.6, -30.8, 60.0],
+            [10, 1.5, 1.7, 0, 75.0],
+            [10, 1.6, 1.8, 29.3, 77.0],
         ],
     )
     clean_df = GateData.clean_section(df)
     expected_df = pd.DataFrame(
-        columns=["NumberStrokes", "Row0_8F_1", "Row0_8F_2", "NormalizedTime"],
-        data=[[10, 1.3, 1.5, 50.4], [10, 1.4, 1.6, 69.2], [10, 1.5, 1.7, 0], [10, 1.6, 1.8, 29.3]],
+        columns=["NumberStrokes", "Row0_8F_1", "Row0_8F_2", "NormalizedTime", "Distance"],
+        data=[
+            [10, 1.3, 1.5, 50.4, 0.0],
+            [10, 1.4, 1.6, 69.2, 10.0],
+            [10, 1.5, 1.7, 0, 25.0],
+            [10, 1.6, 1.8, 29.3, 27.0],
+        ],
     )
     pd.testing.assert_frame_equal(expected_df, clean_df)
 

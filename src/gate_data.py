@@ -237,6 +237,7 @@ class GateData:
         df = cls.remove_spaces_from_column_names(df)
         df = cls.replace_invalid_characters_in_column_names(df)
         df = cls.renormalize_time(df)
+        df = cls.zero_distance(df)
         return df
 
     @classmethod
@@ -265,6 +266,13 @@ class GateData:
         """Update the `NormalizedTime` column to be in range [0, 100]."""
         if "NormalizedTime" in df.columns:
             df.loc[df.NormalizedTime < 0, "NormalizedTime"] += 100
+        return df
+
+    @classmethod
+    def zero_distance(cls, df: pd.DataFrame) -> pd.DataFrame:
+        """Update distance in `Distance` to start at zero."""
+        if "Distance" in df.columns:
+            df.Distance -= df.loc[0, "Distance"]  # type: ignore
         return df
 
     def calculate_strokes(self) -> int:
