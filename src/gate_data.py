@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 import io
+import re
 from typing import Annotated, Self
 
 import numpy as np
@@ -195,6 +196,27 @@ class GateData:
     aperiodic: DataSet[AperiodicSchema]
 
     @classmethod
+    def load_xlsx(cls, filepath: str) -> Self:
+        """Load GateData from Excel spreadsheet exported from PowerLine."""
+        df = pd.read_excel(filepath, header=None)
+        text = df.to_csv(header=False, index=False)
+        _, *sections = re.split(r"^=====,", text, flags=re.MULTILINE)
+
+        data = {}
+        for section in sections:
+            header, body = section.split("\n", maxsplit=1)
+            title, number, _ = header.split(",", maxsplit=2)
+            match (title, number):
+                case ("Aperiodic", "0x800A") | ("Periodic", _):
+                    df = cls.load_csv_section(body)
+                    data[title] = df
+
+        clean_data = {title.lower(): cls.clean_section(section) for title, section in data.items()}
+        return cls(
+            **clean_data  # type: ignore
+        )
+
+    @classmethod
     def load_csv_section(cls, body: str) -> pd.DataFrame:
         """Load section of csv data to a dataframe. May raise `ParserError` or `EmptyDataError`."""
         file = io.StringIO(body)
@@ -238,7 +260,8 @@ class GateData:
     @classmethod
     def renormalize_time(cls, df: pd.DataFrame) -> pd.DataFrame:
         """Update the `NormalizedTime` column to be in range [0, 100]."""
-        df.loc[df.NormalizedTime < 0, "NormalizedTime"] += 100
+        if "NormalizedTime" in df.columns:
+            df.loc[df.NormalizedTime < 0, "NormalizedTime"] += 100
         return df
 
     def calculate_strokes(self) -> int:

@@ -1,3 +1,4 @@
+import os.path
 import textwrap
 
 import numpy as np
@@ -279,6 +280,39 @@ def test_renormalize_time():
     pd.testing.assert_frame_equal(expected_df, renormalized_df)
 
 
+def test_renormalize_time_with_missing_column():
+    df = pd.DataFrame(
+        columns=["RegularTime", "UnnormalizedTime"],
+        data=[
+            [0.0, -50.0],
+            [10.0, -30.0],
+            [20.0, -5.0],
+            [30.0, 25.0],
+            [40.0, 45.0],
+            [50.0, -49.8],
+            [60.0, 0.0],
+            [70.0, 49.8],
+        ],
+    )
+
+    renormalized_df = GateData.renormalize_time(df)
+    expected_df = pd.DataFrame(
+        columns=["RegularTime", "UnnormalizedTime"],
+        data=[
+            [0.0, -50.0],
+            [10.0, -30.0],
+            [20.0, -5.0],
+            [30.0, 25.0],
+            [40.0, 45.0],
+            [50.0, -49.8],
+            [60.0, 0.0],
+            [70.0, 49.8],
+        ],
+    )
+
+    pd.testing.assert_frame_equal(expected_df, renormalized_df)
+
+
 def test_clean_section():
     df = pd.DataFrame(
         columns=["#Strokes", "Row 0.8F_1", "Row 0.8F_2", "Normalized Time"],
@@ -295,3 +329,10 @@ def test_clean_section():
         data=[[10, 1.3, 1.5, 50.4], [10, 1.4, 1.6, 69.2], [10, 1.5, 1.7, 0], [10, 1.6, 1.8, 29.3]],
     )
     pd.testing.assert_frame_equal(expected_df, clean_df)
+
+
+def test_load_xlsx(gate_data: GateData):
+    test_folder = os.path.join(os.path.dirname(__file__), "..", "test_data")
+    test_filename = os.path.join(test_folder, "test.xlsx")
+    loaded_gate_data = GateData.load_xlsx(test_filename)
+    GateData.assert_equal(gate_data, loaded_gate_data)
