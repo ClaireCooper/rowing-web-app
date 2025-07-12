@@ -11,3 +11,7 @@ def test_gate_data_to_avg_stroke(gate_data: GateData, avg_stroke: AvgStroke):
 
 def test_min_speed(avg_stroke: AvgStroke):
     assert np.isclose(4.85, avg_stroke.min_speed, atol=0.01)
+
+
+def test_max_speed(avg_stroke: AvgStroke):
+    assert np.isclose(6.94, avg_stroke.max_speed, atol=0.01)
