@@ -363,3 +363,12 @@ class GateData:
         return periodic_df.loc[
             (start_distance <= periodic_df.Distance) & (periodic_df.Distance <= end_distance)
         ].reset_index(drop=True)
+
+    @classmethod
+    def trim_aperiodic_to_time(
+        cls, aperiodic_df: DataSet[AperiodicSchema], *, start_time: float, end_time: float
+    ) -> DataSet[AperiodicSchema]:
+        """Trim `aperiodic_df` between `start_time` and `end_time` (endpoints included)."""
+        return aperiodic_df.loc[
+            (start_time <= aperiodic_df.Time) & (aperiodic_df.Time <= end_time)
+        ].reset_index(drop=True)

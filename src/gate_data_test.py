@@ -412,3 +412,26 @@ def test_trim_periodic_data_edge_cases():
         ],
     )
     pd.testing.assert_frame_equal(expected_df, trimmed_df)
+
+
+def test_trim_aperiodic_data():
+    df = pd.DataFrame(
+        columns=["Time", "Distance"],
+        data=[
+            [200, 0.0],
+            [300, 10.0],
+            [400, 29.0],
+            [500, 30.6],
+            [600, 40.0],
+        ],
+    )
+    trimmed_df = GateData.trim_aperiodic_to_time(df, start_time=300, end_time=500)  # type: ignore
+    expected_df = pd.DataFrame(
+        columns=["Time", "Distance"],
+        data=[
+            [300, 10.0],
+            [400, 29.0],
+            [500, 30.6],
+        ],
+    )
+    pd.testing.assert_frame_equal(expected_df, trimmed_df)
