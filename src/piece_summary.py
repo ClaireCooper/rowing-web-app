@@ -17,3 +17,8 @@ class PieceSummary:
         assert np.isclose(expected.avg_power, actual.avg_power, atol=0.1)
         assert np.isclose(expected.distance, actual.distance, atol=0.01)
         assert np.isclose(expected.duration, actual.duration, atol=0.01)
+
+    @property
+    def stroke_rate(self) -> float:
+        """Average stroke rate in strokes per minute."""
+        return self.num_strokes / (self.duration / 60)
