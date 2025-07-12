@@ -6,14 +6,14 @@ import numpy as np
 
 @dataclass(kw_only=True)
 class PieceSummary:
-    num_strokes: int
+    num_strokes: float
     avg_power: float
     distance: float
     duration: float
 
     @classmethod
     def assert_equal(cls, expected: Self, actual: Self) -> None:
-        assert expected.num_strokes == actual.num_strokes
+        assert np.isclose(expected.num_strokes, actual.num_strokes, atol=0.01)
         assert np.isclose(expected.avg_power, actual.avg_power, atol=0.1)
         assert np.isclose(expected.distance, actual.distance, atol=0.01)
         assert np.isclose(expected.duration, actual.duration, atol=0.01)

@@ -18,4 +18,4 @@ def gate_data() -> GateData:
 
 @pytest.fixture
 def piece_summary() -> PieceSummary:
-    return PieceSummary(num_strokes=5, distance=59.25, duration=9.98, avg_power=229.6)
+    return PieceSummary(num_strokes=5.90, distance=59.25, duration=9.98, avg_power=229.6)

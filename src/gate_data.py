@@ -227,7 +227,7 @@ class GateData:
             df = pd.read_csv(file, low_memory=False, header=[0, 1])
         except (pd.errors.ParserError, pd.errors.EmptyDataError) as e:
             raise e
-        df.columns = cls.rename_repeated_columns(df.columns)
+        df.columns = cls.rename_repeated_columns(df.columns)  # type: ignore
         df = df.dropna(axis="columns", how="all")
         return df
 
@@ -275,9 +275,11 @@ class GateData:
             df.Distance -= df.loc[0, "Distance"]  # type: ignore
         return df
 
-    def calculate_strokes(self) -> int:
+    def calculate_strokes(self) -> float:
         """Calculates number of strokes."""
-        return len(self.aperiodic)
+        start_offset = 1 - self.periodic.loc[0, "NormalizedTime"] / 100
+        end_offset = self.periodic.iloc[-1]["NormalizedTime"] / 100
+        return start_offset + (self.periodic.NormalizedTime == 0).sum() - 1 + end_offset
 
     def calculate_distance(self) -> float:
         """Calculates distance travelled (in metres)."""
