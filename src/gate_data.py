@@ -1,8 +1,6 @@
 from dataclasses import dataclass
-import functools
 import io
-import re
-from typing import Annotated
+from typing import Annotated, Self
 
 import numpy as np
 import numpy.typing as npt
@@ -201,43 +199,47 @@ class GateData:
         """Load section of csv data to a dataframe. May raise `ParserError` or `EmptyDataError`."""
         file = io.StringIO(body)
         try:
-            df = pd.read_csv(file, low_memory=False)
+            df = pd.read_csv(file, low_memory=False, header=[0, 1])
         except (pd.errors.ParserError, pd.errors.EmptyDataError) as e:
             raise e
+        df.columns = cls.rename_repeated_columns(df.columns)
         df = df.dropna(axis="columns", how="all")
         return df
 
     @classmethod
-    def rename_repeated_columns(cls, df: pd.DataFrame) -> pd.DataFrame:
+    def clean_section(cls, df: pd.DataFrame) -> pd.DataFrame:
+        """Clean data from .xlsx to be more usable."""
+        df = cls.remove_spaces_from_column_names(df)
+        df = cls.replace_invalid_characters_in_column_names(df)
+        df = cls.renormalize_time(df)
+        return df
+
+    @classmethod
+    def rename_repeated_columns(cls, multi_index: pd.MultiIndex) -> list[str]:
         """Renames all columns that are repeated across seats to end in `_[seatnumber]`
         and deletes first row."""
-        first_row = df.iloc[0]
-        data = df.drop(index=0).values
-        columns = [re.sub(r"\.\d+$", "", column) for column in df.columns]
-        columns = [
-            column if pd.isna(seat) or seat == "Boat" else f"{column}_{int(seat)}"
-            for column, seat in zip(columns, first_row, strict=True)
-        ]
-        return (
-            pd.DataFrame(data=data, columns=columns)
-            .apply(functools.partial(pd.to_numeric), axis="columns")  # type: ignore
-            .convert_dtypes()
-        )
+        columns = [f"{column}_{seat}" if seat.isdigit() else column for column, seat in multi_index]
+        return columns
 
     @classmethod
     def remove_spaces_from_column_names(cls, df: pd.DataFrame) -> pd.DataFrame:
         """Removes spaces from all column names."""
-        return pd.DataFrame(columns=df.columns.str.replace(" ", ""), data=df.values)
+        return df.rename(columns=lambda column: column.replace(" ", ""))
 
     @classmethod
     def replace_invalid_characters_in_column_names(cls, df: pd.DataFrame) -> pd.DataFrame:
         """Replaces invalid characters in column names."""
-        return pd.DataFrame(
-            columns=df.columns.str.replace("#", "Number")
-            .str.replace(".", "_")
-            .str.replace("/", "Per"),
-            data=df.values,
+        return df.rename(
+            columns=lambda column: column.replace("#", "Number")
+            .replace(".", "_")
+            .replace("/", "Per"),
         )
+
+    @classmethod
+    def renormalize_time(cls, df: pd.DataFrame) -> pd.DataFrame:
+        """Update the `NormalizedTime` column to be in range [0, 100]."""
+        df.loc[df.NormalizedTime < 0, "NormalizedTime"] += 100
+        return df
 
     def calculate_strokes(self) -> int:
         """Calculates number of strokes."""
@@ -303,7 +305,6 @@ class GateData:
         return periodic_df  # type: ignore
 
     @classmethod
-    def renormalize_time(cls, df: pd.DataFrame) -> pd.DataFrame:
-        """Update the `NormalizedTime` column to be in range [0, 100]."""
-        df.loc[df.NormalizedTime < 0, "NormalizedTime"] += 100
-        return df
+    def assert_equal(cls, expected_gate_data: Self, actual_gate_data: Self) -> None:
+        pd.testing.assert_frame_equal(expected_gate_data.periodic, actual_gate_data.periodic)
+        pd.testing.assert_frame_equal(expected_gate_data.aperiodic, actual_gate_data.aperiodic)
