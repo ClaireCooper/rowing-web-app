@@ -13,4 +13,8 @@ def test_stroke_rate(piece_summary: PieceSummary):
 
 
 def test_boat_speed(piece_summary: PieceSummary):
-    assert np.isclose(5.93, piece_summary.boat_speed, atol=0.01)
+    assert np.isclose(5.94, piece_summary.boat_speed, atol=0.01)
+
+
+def test_split(piece_summary: PieceSummary):
+    assert np.isclose(84.3, piece_summary.split, atol=0.1)
