@@ -372,3 +372,15 @@ class GateData:
         return aperiodic_df.loc[
             (start_time <= aperiodic_df.Time) & (aperiodic_df.Time <= end_time)
         ].reset_index(drop=True)
+
+    def trim_to_distance(self, *, start_distance: float, end_distance: float) -> Self:
+        """Trim GateData between `start_distance` and `end_distance` (endpoints included)."""
+        trimmed_periodic_df = self.trim_periodic_to_distance(
+            self.periodic, start_distance=start_distance, end_distance=end_distance
+        )
+        start_time = trimmed_periodic_df.Time.min()
+        end_time = trimmed_periodic_df.Time.max()
+        trimmed_aperiodic_df = self.trim_aperiodic_to_time(
+            self.aperiodic, start_time=start_time, end_time=end_time
+        )
+        return type(self)(periodic=trimmed_periodic_df, aperiodic=trimmed_aperiodic_df)

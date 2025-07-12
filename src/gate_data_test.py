@@ -435,3 +435,12 @@ def test_trim_aperiodic_data():
         ],
     )
     pd.testing.assert_frame_equal(expected_df, trimmed_df)
+
+
+def test_trim_to_distance_gate_data(gate_data: GateData):
+    trimmed_gate_data = gate_data.trim_to_distance(start_distance=10, end_distance=50)
+    expected_gate_data = GateData(
+        periodic=gate_data.periodic.iloc[85:421].reset_index(drop=True),
+        aperiodic=gate_data.aperiodic.iloc[1:].reset_index(drop=True),
+    )
+    GateData.assert_equal(expected_gate_data, trimmed_gate_data)
