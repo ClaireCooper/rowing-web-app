@@ -319,17 +319,6 @@ class GateData:
         return interpolated_data.mean(0)
 
     @classmethod
-    def add_avg_gate_angles(
-        cls, periodic_df: DataSet[PeriodicSchemaWithStrokeIds]
-    ) -> DataSet[PeriodicSchemaWithStrokeIdsAndAvgGateAngles]:
-        """Add column for average gate angles across crew (modifies `periodic_df`)."""
-        gate_angle_columns = [
-            column for column in periodic_df.columns if column.startswith("GateAngle_")
-        ]
-        periodic_df["AvgGateAngle"] = periodic_df[gate_angle_columns].mean(axis="columns")
-        return periodic_df  # type: ignore
-
-    @classmethod
     def assert_equal(cls, expected_gate_data: Self, actual_gate_data: Self) -> None:
         pd.testing.assert_frame_equal(expected_gate_data.periodic, actual_gate_data.periodic)
         pd.testing.assert_frame_equal(expected_gate_data.aperiodic, actual_gate_data.aperiodic)
