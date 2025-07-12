@@ -10,3 +10,7 @@ def test_gate_data_to_piece_summary(gate_data: GateData, piece_summary: PieceSum
 
 def test_stroke_rate(piece_summary: PieceSummary):
     assert np.isclose(35.5, piece_summary.stroke_rate, atol=0.1)
+
+
+def test_boat_speed(piece_summary: PieceSummary):
+    assert np.isclose(5.93, piece_summary.boat_speed, atol=0.01)

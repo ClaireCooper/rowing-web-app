@@ -22,3 +22,8 @@ class PieceSummary:
     def stroke_rate(self) -> float:
         """Average stroke rate in strokes per minute."""
         return self.num_strokes / (self.duration / 60)
+
+    @property
+    def boat_speed(self) -> float:
+        """Average boat speed in metres per second."""
+        return self.distance / self.duration
