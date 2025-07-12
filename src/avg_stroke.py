@@ -22,3 +22,8 @@ class AvgStroke:
     def max_speed(self) -> float:
         """Maximum speed during stroke in metres per second."""
         return self.df.Speed.max()
+
+    @property
+    def time_proportion_in_decel(self):
+        """Proportion of time with negative acceleration."""
+        return (self.df.Accel < 0).sum() / len(self.df)

@@ -10,8 +10,17 @@ def test_gate_data_to_avg_stroke(gate_data: GateData, avg_stroke: AvgStroke):
 
 
 def test_min_speed(avg_stroke: AvgStroke):
-    assert np.isclose(4.85, avg_stroke.min_speed, atol=0.01)
+    expected_min_speed = 4.85
+    assert np.isclose(expected_min_speed, avg_stroke.min_speed, atol=0.01)
 
 
 def test_max_speed(avg_stroke: AvgStroke):
-    assert np.isclose(6.94, avg_stroke.max_speed, atol=0.01)
+    expected_max_speed = 6.94
+    assert np.isclose(expected_max_speed, avg_stroke.max_speed, atol=0.01)
+
+
+def test_time_proportion_in_decel(avg_stroke: AvgStroke):
+    expected_time_proportion_in_decel = 0.31
+    assert np.isclose(
+        expected_time_proportion_in_decel, avg_stroke.time_proportion_in_decel, atol=0.01
+    )
