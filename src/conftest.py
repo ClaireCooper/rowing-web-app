@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 from strictly_typed_pandas import DataSet
 
+from .avg_stroke import AvgStroke, AvgStrokeSchema
 from .gate_data import AperiodicSchema, GateData, PeriodicSchema
 from .piece_summary import PieceSummary
 
@@ -19,3 +20,10 @@ def gate_data() -> GateData:
 @pytest.fixture
 def piece_summary() -> PieceSummary:
     return PieceSummary(num_strokes=5.90, distance=59.25, duration=9.98, avg_power=229.6)
+
+
+@pytest.fixture
+def avg_stroke(gate_data: GateData) -> AvgStroke:
+    test_folder = os.path.join(os.path.dirname(__file__), "..", "test_data")
+    df: DataSet[AvgStrokeSchema] = pd.read_csv(os.path.join(test_folder, "avg_stroke.csv"))  # type: ignore
+    return AvgStroke(df)

@@ -12,3 +12,8 @@ class AvgStrokeSchema:
 @dataclass
 class AvgStroke:
     df: DataSet[AvgStrokeSchema]
+
+    @property
+    def min_speed(self) -> float:
+        """Minimum speed during stroke in metres per second."""
+        return self.df.Speed.min()
