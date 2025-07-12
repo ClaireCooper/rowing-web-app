@@ -282,7 +282,7 @@ class GateData:
         return start_offset + (self.periodic.NormalizedTime == 0).sum() - 1 + end_offset
 
     def calculate_distance(self) -> float:
-        """Calculates distance travelled (in metres)."""
+        """Calculates distance travelled (in meters)."""
         return self.periodic.Distance.max() - self.periodic.Distance.min()
 
     def calculate_duration(self) -> float:

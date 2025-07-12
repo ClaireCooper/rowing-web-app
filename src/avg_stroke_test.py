@@ -24,3 +24,8 @@ def test_time_proportion_in_decel(avg_stroke: AvgStroke):
     assert np.isclose(
         expected_time_proportion_in_decel, avg_stroke.time_proportion_in_decel, atol=0.01
     )
+
+
+def test_decel_start_angle(avg_stroke: AvgStroke):
+    expected_decel_start_angle = -23.24
+    assert np.isclose(expected_decel_start_angle, avg_stroke.decel_start_angle, atol=0.01)
