@@ -3,8 +3,6 @@ from typing import Self
 
 import numpy as np
 
-from .gate_data import GateData
-
 
 @dataclass(kw_only=True)
 class PieceSummary:
@@ -12,15 +10,6 @@ class PieceSummary:
     avg_power: float
     distance: float
     duration: float
-
-    @classmethod
-    def from_gate_data(cls, gate_data: GateData) -> Self:
-        return cls(
-            num_strokes=gate_data.calculate_strokes(),
-            avg_power=gate_data.calculate_power(),
-            distance=gate_data.calculate_distance(),
-            duration=gate_data.calculate_duration(),
-        )
 
     @classmethod
     def assert_equal(cls, expected: Self, actual: Self) -> None:

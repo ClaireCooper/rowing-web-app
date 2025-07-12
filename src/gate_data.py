@@ -9,6 +9,8 @@ import pandas as pd
 from scipy.interpolate import CubicSpline
 from strictly_typed_pandas import DataSet
 
+from .piece_summary import PieceSummary
+
 
 class PeriodicSchema:
     Time: int
@@ -331,3 +333,12 @@ class GateData:
     def assert_equal(cls, expected_gate_data: Self, actual_gate_data: Self) -> None:
         pd.testing.assert_frame_equal(expected_gate_data.periodic, actual_gate_data.periodic)
         pd.testing.assert_frame_equal(expected_gate_data.aperiodic, actual_gate_data.aperiodic)
+
+    def to_piece_summary(self) -> PieceSummary:
+        """Create summary statistics."""
+        return PieceSummary(
+            num_strokes=self.calculate_strokes(),
+            avg_power=self.calculate_power(),
+            distance=self.calculate_distance(),
+            duration=self.calculate_duration(),
+        )
