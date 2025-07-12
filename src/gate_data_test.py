@@ -53,7 +53,7 @@ def test_unique_stroke_ids(gate_data: GateData):
 @pytest.mark.parametrize("column", ["Accel", "Speed"])
 def test_interpolate_column(gate_data: GateData, column: str):
     trimmed_df = gate_data.trim_to_full_strokes()
-    periodic_df = gate_data.add_stroke_ids(trimmed_df)
+    periodic_df = GateData.add_stroke_ids(trimmed_df)
     interpolated_data = GateData.interpolate_column(periodic_df, column=column)
     assert (5, 100) == interpolated_data.shape
     score = 0

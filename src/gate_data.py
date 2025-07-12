@@ -9,6 +9,7 @@ import pandas as pd
 from scipy.interpolate import CubicSpline
 from strictly_typed_pandas import DataSet
 
+from .avg_stroke import AvgStroke
 from .piece_summary import PieceSummary
 
 
@@ -330,4 +331,18 @@ class GateData:
             avg_power=self.calculate_power(),
             distance=self.calculate_distance(),
             duration=self.calculate_duration(),
+        )
+
+    def to_avg_stroke(self) -> AvgStroke:
+        """Create average stroke interpolated across piece."""
+        trimmed_df = self.trim_to_full_strokes()
+        periodic_df = self.add_stroke_ids(trimmed_df)
+        periodic_df["StrokeGateAngle"] = periodic_df.GateAngle_8
+        columns = ["StrokeGateAngle", "Speed", "Accel"]
+        df_dict = {}
+        for column in columns:
+            interpolated_column = self.interpolate_column(periodic_df, column=column)
+            df_dict[column] = self.avg_interpolated_data(interpolated_column)
+        return AvgStroke(
+            pd.DataFrame(df_dict)  # type: ignore
         )
