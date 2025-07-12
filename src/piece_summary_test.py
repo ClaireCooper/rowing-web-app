@@ -18,3 +18,7 @@ def test_boat_speed(piece_summary: PieceSummary):
 
 def test_split(piece_summary: PieceSummary):
     assert np.isclose(84.3, piece_summary.split, atol=0.1)
+
+
+def test_distance_per_stroke(piece_summary: PieceSummary):
+    assert np.isclose(10.04, piece_summary.distance_per_stroke, atol=0.01)
