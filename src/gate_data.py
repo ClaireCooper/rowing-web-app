@@ -354,3 +354,12 @@ class GateData:
         return AvgStroke(
             pd.DataFrame(df_dict)  # type: ignore
         )
+
+    @classmethod
+    def trim_periodic_to_distance(
+        cls, periodic_df: DataSet[PeriodicSchema], *, start_distance: float, end_distance: float
+    ) -> DataSet[PeriodicSchema]:
+        """Trim `periodic_df` between `start_distance` and `end_distance` (endpoints included)."""
+        return periodic_df.loc[
+            (start_distance <= periodic_df.Distance) & (periodic_df.Distance <= end_distance)
+        ].reset_index(drop=True)

@@ -367,3 +367,48 @@ def test_load_xlsx(gate_data: GateData):
     test_filename = os.path.join(test_folder, "test.xlsx")
     loaded_gate_data = GateData.load_xlsx(test_filename)
     GateData.assert_equal(gate_data, loaded_gate_data)
+
+
+def test_trim_periodic_data():
+    df = pd.DataFrame(
+        columns=["Time", "Distance"],
+        data=[
+            [200, 0.0],
+            [300, 10.0],
+            [400, 29.0],
+            [500, 30.6],
+            [600, 40.0],
+        ],
+    )
+    trimmed_df = GateData.trim_periodic_to_distance(df, start_distance=5, end_distance=30)  # type: ignore
+    expected_df = pd.DataFrame(
+        columns=["Time", "Distance"],
+        data=[
+            [300, 10.0],
+            [400, 29.0],
+        ],
+    )
+    pd.testing.assert_frame_equal(expected_df, trimmed_df)
+
+
+def test_trim_periodic_data_edge_cases():
+    df = pd.DataFrame(
+        columns=["Time", "Distance"],
+        data=[
+            [200, 0.0],
+            [300, 10.0],
+            [400, 29.0],
+            [500, 30.6],
+            [600, 40.0],
+        ],
+    )
+    trimmed_df = GateData.trim_periodic_to_distance(df, start_distance=10, end_distance=30.6)  # type: ignore
+    expected_df = pd.DataFrame(
+        columns=["Time", "Distance"],
+        data=[
+            [300, 10.0],
+            [400, 29.0],
+            [500, 30.6],
+        ],
+    )
+    pd.testing.assert_frame_equal(expected_df, trimmed_df)
