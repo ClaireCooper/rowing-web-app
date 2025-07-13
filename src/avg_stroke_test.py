@@ -59,8 +59,20 @@ def test_decel_start_angle(avg_stroke: AvgStroke):
             ),
             6.0,
         ),
+        (
+            pd.DataFrame(
+                columns=["StrokeGateAngle", "Accel"],
+                data=[[-11.0, 0.5], [10.0, 1.0], [-10.0, -0.5]],
+            ),
+            -10.5,
+        ),
     ],
 )
 def test_calculate_zero_accel_angle(df: pd.DataFrame, expected_angle: float):
     zero_angle = AvgStroke.calculate_zero_accel_angle(df)  # type: ignore
     assert np.isclose(expected_angle, zero_angle, atol=0.01)
+
+
+def test_displacement_angle(avg_stroke: AvgStroke):
+    expected_displacement_angle = 7.39
+    assert np.isclose(expected_displacement_angle, avg_stroke.displacement_angle, atol=0.01)

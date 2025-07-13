@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 import numpy as np
+import pandas as pd
 from strictly_typed_pandas import DataSet
 
 
@@ -39,6 +40,14 @@ class AvgStroke:
         ]
         decel_start_angle = self.calculate_zero_accel_angle(feasible_sub_df)
         return decel_start_angle
+
+    @property
+    def displacement_angle(self) -> float:
+        """Difference in angle between catch and point where acceleration becomes positive."""
+        catch_angle = self.df.StrokeGateAngle.min()
+        feasible_sub_df = pd.concat((self.df.iloc[-5:], self.df.iloc[:5]))
+        accel_start_angle = self.calculate_zero_accel_angle(feasible_sub_df)
+        return accel_start_angle - catch_angle
 
     @classmethod
     def calculate_zero_accel_angle(cls, df: DataSet[AvgStrokeSchema]) -> float:
