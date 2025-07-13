@@ -361,9 +361,9 @@ class GateData:
         periodic_df = self.add_stroke_ids(trimmed_df)
         periodic_df["StrokeGateAngle"] = periodic_df.GateAngle_8
 
-        columns = ["StrokeGateAngle", "Speed", "Accel"] + [
-            column for column in trimmed_df.columns if column.startswith("GateAngle_")
-        ]
+        columns = ["StrokeGateAngle", "Speed", "Accel"] + sorted(
+            [column for column in trimmed_df.columns if column.startswith("GateAngle_")]
+        )
         df_dict = {}
         for column in columns:
             interpolated_column = self.interpolate_column(periodic_df, column=column)

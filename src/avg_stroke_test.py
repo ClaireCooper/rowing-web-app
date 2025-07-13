@@ -76,3 +76,13 @@ def test_calculate_zero_accel_angle(df: pd.DataFrame, expected_angle: float):
 def test_displacement_angle(avg_stroke: AvgStroke):
     expected_displacement_angle = 7.39
     assert np.isclose(expected_displacement_angle, avg_stroke.displacement_angle, atol=0.01)
+
+
+def test_drive_time(avg_stroke: AvgStroke):
+    expected_drive_times = [0.97, 0.95, 0.97, 0.95, 0.94, 0.90, 0.92, 0.92]
+    assert np.allclose(expected_drive_times, avg_stroke.drive_times, atol=0.01)
+
+
+def test_recovery_time(avg_stroke: AvgStroke):
+    expected_recovery_times = [0.73, 0.75, 0.73, 0.75, 0.77, 0.80, 0.78, 0.78]
+    assert np.allclose(expected_recovery_times, avg_stroke.recovery_times, atol=0.01)
