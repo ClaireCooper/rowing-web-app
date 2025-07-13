@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 from .avg_stroke import AvgStroke
 from .gate_data import GateData
@@ -29,3 +30,37 @@ def test_time_proportion_in_decel(avg_stroke: AvgStroke):
 def test_decel_start_angle(avg_stroke: AvgStroke):
     expected_decel_start_angle = -23.24
     assert np.isclose(expected_decel_start_angle, avg_stroke.decel_start_angle, atol=0.01)
+
+
+@pytest.mark.parametrize(
+    "df, expected_angle",
+    [
+        (
+            pd.DataFrame(columns=["StrokeGateAngle", "Accel"], data=[[-10.0, -1.0], [10.0, 1.0]]),
+            0.0,
+        ),
+        (
+            pd.DataFrame(
+                columns=["StrokeGateAngle", "Accel"],
+                data=[[-15.0, -2.0], [-10.0, -1.0], [10.0, 1.0], [12, 1.3]],
+            ),
+            0.0,
+        ),
+        (
+            pd.DataFrame(
+                columns=["StrokeGateAngle", "Accel"],
+                data=[[10.0, 1.0], [-10.0, -0.5], [-11.0, 0.5]],
+            ),
+            -10.5,
+        ),
+        (
+            pd.DataFrame(
+                columns=["StrokeGateAngle", "Accel"], data=[[-10.0, -1.0], [6.0, 0.0], [10.0, 1.0]]
+            ),
+            6.0,
+        ),
+    ],
+)
+def test_calculate_zero_accel_angle(df: pd.DataFrame, expected_angle: float):
+    zero_angle = AvgStroke.calculate_zero_accel_angle(df)  # type: ignore
+    assert np.isclose(expected_angle, zero_angle, atol=0.01)

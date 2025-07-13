@@ -34,22 +34,29 @@ class AvgStroke:
         """Angle in recovery when boat starts slowing down."""
         jerk = np.roll(self.df.Accel, -1) - self.df.Accel
         angle_change = np.roll(self.df.StrokeGateAngle, -1) - self.df.StrokeGateAngle
-        feasible_sub_df = self.df[(jerk < 0) & (self.df.StrokeGateAngle < 10) & (angle_change < 0)]
-        before_zero = feasible_sub_df.loc[feasible_sub_df.Accel > 0]
-        after_zero = feasible_sub_df.loc[feasible_sub_df.Accel <= 0]
-        latest_before_zero_idx = before_zero.index.max()
-        earliest_after_zero_idx = after_zero.index.min()
-        latest_before_zero = self.df.loc[latest_before_zero_idx]
-        earliest_after_zero = self.df.loc[earliest_after_zero_idx]
-        decel_start_angle = np.interp(
+        feasible_sub_df = self.df.loc[
+            (jerk < 0) & (self.df.StrokeGateAngle < 10) & (angle_change < 0)
+        ]
+        decel_start_angle = self.calculate_zero_accel_angle(feasible_sub_df)
+        return decel_start_angle
+
+    @classmethod
+    def calculate_zero_accel_angle(cls, df: DataSet[AvgStrokeSchema]) -> float:
+        """Find angle in degrees where acceleration is zero by interpolating points either side."""
+        positive_accel = df.loc[df.Accel > 0]
+        non_positive_accel = df.loc[df.Accel <= 0]
+        smallest_positive_accel_idx = positive_accel.Accel.idxmin()
+        largest_non_positive_accel_idx = non_positive_accel.Accel.idxmax()
+        smallest_positive_accel_row = df.loc[smallest_positive_accel_idx]
+        largest_non_positive_accel_row = df.loc[largest_non_positive_accel_idx]
+        return np.interp(
             0.0,
             [
-                earliest_after_zero.Accel,
-                latest_before_zero.Accel,
+                largest_non_positive_accel_row.Accel,
+                smallest_positive_accel_row.Accel,
             ],
             [
-                earliest_after_zero.StrokeGateAngle,
-                latest_before_zero.StrokeGateAngle,
+                largest_non_positive_accel_row.StrokeGateAngle,
+                smallest_positive_accel_row.StrokeGateAngle,
             ],
         )
-        return decel_start_angle
