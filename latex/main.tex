@@ -1,0 +1,85 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{tabularx}
+
+\begin{document}
+\pagestyle{empty}
+\begin{center}
+    {\LARGE\bfseries Telemetry Comparison} \\
+\end{center}
+\begin{table}[H]
+\centering
+\begin{tabular}{@{} r c c @{}}
+\toprule
+\textbf{Full piece} & \textbf{filename1.csv} & \textbf{filename2.csv} \\
+\midrule
+Distance (m) & 6640 & 6725 \\
+Stroke rate (str/min) & 34.6 & 34.7 \\
+500m split (m:ss) & 1:23.3 & 1:25.3 \\
+Boat speed (m/s) & 5.99 & 5.86 \\
+Distance per stroke (m/str) & 10.3 & 10.1 \\
+Crew power (W) & 224 & 229 \\
+\midrule
+\textbf{3rd 500m} & & \\
+\midrule
+Stroke rate (str/min) & 35.0 & 34.2 \\
+500m split (m:ss) & 1:24.1 & 1:21.8 \\
+Boat speed (m/s) & 5.93 & 6.11 \\
+Distance per stroke (m/str) & 10.1 & 10.6 \\
+Crew power (W) & 229 & 236 \\
+Min speed (m/s) & 4.75 & 4.8 \\
+Max speed (m/s) & 6.9 & 7.0 \\
+Time in deceleration (\%) & 30 & 32 \\
+Deceleration start angle (deg) & -22 & -19 \\
+Angle from catch to acceleration (deg) & 8 & 9 \\
+Drive time crew range (s) & 0.87-0.99 & 0.82-0.96 \\
+Recovery time crew range (s) & 0.68-0.77 & 0.84-92 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\vfill
+% Charts section
+
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\textwidth}
+\centering
+\textbf{Gate Angle vs Boat Acceleration}
+\vspace{0.2cm}
+\includegraphics[width=\textwidth,height=6cm]{boat_accel_vs_gate_angle.pdf}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\textbf{Normalized Time (\%) vs Boat Acceleration}
+\vspace{0.2cm}
+\includegraphics[width=\textwidth,height=6cm]{boat_accel_vs_time_normalized.pdf}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\textwidth}
+\centering
+\textbf{Gate Angle vs Boat Speed}
+\vspace{0.2cm}
+\includegraphics[width=\textwidth,height=6cm]{boat_velocity_vs_gate_angle.pdf}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\textbf{Normalized Time (\%) vs Boat Speed}
+\vspace{0.2cm}
+\includegraphics[width=\textwidth,height=6cm]{boat_velocity_vs_time_normalized.pdf}
+\end{minipage}
+\end{figure}
+
+\center
+Red: filename1.csv Blue: filename2.csv
+\end{document}
