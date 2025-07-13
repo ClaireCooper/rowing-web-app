@@ -275,19 +275,31 @@ class GateData:
             df.Distance -= df.loc[0, "Distance"]  # type: ignore
         return df
 
+    @classmethod
+    def calculate_strokes_from(cls, df: DataSet[PeriodicSchema]) -> float:
+        """Calculates number of strokes for a given `df`."""
+        start_offset = 1 - df.loc[0, "NormalizedTime"] / 100
+        if start_offset == 1.0:
+            start_offset = 0.0
+        end_offset = df.iloc[-1]["NormalizedTime"] / 100
+        return start_offset + (df.NormalizedTime == 0).sum() - 1 + end_offset
+
     def calculate_strokes(self) -> float:
         """Calculates number of strokes."""
-        start_offset = 1 - self.periodic.loc[0, "NormalizedTime"] / 100
-        end_offset = self.periodic.iloc[-1]["NormalizedTime"] / 100
-        return start_offset + (self.periodic.NormalizedTime == 0).sum() - 1 + end_offset
+        return self.calculate_strokes_from(self.periodic)
 
     def calculate_distance(self) -> float:
         """Calculates distance travelled (in meters)."""
         return self.periodic.Distance.max() - self.periodic.Distance.min()
 
+    @classmethod
+    def calculate_duration_from(cls, df: DataSet[PeriodicSchema]) -> float:
+        """Calculates the duration (in seconds) for a given `df`."""
+        return (df.Time.max() - df.Time.min()) / 1000
+
     def calculate_duration(self) -> float:
         """Calculates the duration (in seconds)."""
-        return (self.periodic.Time.max() - self.periodic.Time.min()) / 1000
+        return self.calculate_duration_from(self.periodic)
 
     def calculate_power(self) -> float:
         """Calculates the average power (in watts)."""
@@ -353,8 +365,11 @@ class GateData:
         for column in columns:
             interpolated_column = self.interpolate_column(periodic_df, column=column)
             df_dict[column] = self.avg_interpolated_data(interpolated_column)
+        piece_duration = self.calculate_duration_from(trimmed_df)
+        num_strokes = self.calculate_strokes_from(trimmed_df)
         return AvgStroke(
-            pd.DataFrame(df_dict)  # type: ignore
+            pd.DataFrame(df_dict),  # type: ignore
+            duration=piece_duration / num_strokes,
         )
 
     @classmethod

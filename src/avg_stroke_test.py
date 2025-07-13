@@ -7,7 +7,7 @@ from .gate_data import GateData
 
 
 def test_gate_data_to_avg_stroke(gate_data: GateData, avg_stroke: AvgStroke):
-    pd.testing.assert_frame_equal(avg_stroke.df, gate_data.to_avg_stroke().df)
+    AvgStroke.assert_equal(avg_stroke, gate_data.to_avg_stroke())
 
 
 def test_min_speed(avg_stroke: AvgStroke):

@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Self
 
 import numpy as np
 import pandas as pd
@@ -14,6 +15,12 @@ class AvgStrokeSchema:
 @dataclass
 class AvgStroke:
     df: DataSet[AvgStrokeSchema]
+    duration: float
+
+    @classmethod
+    def assert_equal(cls, expected: Self, actual: Self) -> None:
+        pd.testing.assert_frame_equal(expected.df, actual.df)
+        assert np.isclose(expected.duration, actual.duration, atol=0.01)
 
     @property
     def min_speed(self) -> float:
@@ -46,7 +53,7 @@ class AvgStroke:
         """Difference in angle between catch and point where acceleration becomes positive."""
         catch_angle = self.df.StrokeGateAngle.min()
         feasible_sub_df = pd.concat((self.df.iloc[-5:], self.df.iloc[:5]))
-        accel_start_angle = self.calculate_zero_accel_angle(feasible_sub_df)
+        accel_start_angle = self.calculate_zero_accel_angle(feasible_sub_df)  # type: ignore
         return accel_start_angle - catch_angle
 
     @classmethod
