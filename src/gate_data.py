@@ -360,13 +360,18 @@ class GateData:
         trimmed_df = self.trim_to_full_strokes()
         periodic_df = self.add_stroke_ids(trimmed_df)
         periodic_df["StrokeGateAngle"] = periodic_df.GateAngle_8
-        columns = ["StrokeGateAngle", "Speed", "Accel"]
+
+        columns = ["StrokeGateAngle", "Speed", "Accel"] + [
+            column for column in trimmed_df.columns if column.startswith("GateAngle_")
+        ]
         df_dict = {}
         for column in columns:
             interpolated_column = self.interpolate_column(periodic_df, column=column)
             df_dict[column] = self.avg_interpolated_data(interpolated_column)
+
         piece_duration = self.calculate_duration_from(trimmed_df)
         num_strokes = self.calculate_strokes_from(trimmed_df)
+
         return AvgStroke(
             pd.DataFrame(df_dict),  # type: ignore
             duration=piece_duration / num_strokes,
