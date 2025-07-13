@@ -76,3 +76,22 @@ class AvgStroke:
                 smallest_positive_accel_row.StrokeGateAngle,
             ],
         )
+
+    @property
+    def drive_times(self) -> list[float]:
+        """Calculate time in seconds spent in the drive for each crew member."""
+        catch_renormalized_columns = [
+            np.roll(self.df[column], shift=-np.argmin(self.df[column]))
+            for column in self.df.columns
+            if column.startswith("GateAngle_")
+        ]
+        drive_indices = [
+            np.argmax(catch_renormalized_column)
+            for catch_renormalized_column in catch_renormalized_columns
+        ]
+        return [drive_index.item() / 100 * self.duration for drive_index in drive_indices]
+
+    @property
+    def recovery_times(self) -> list[float]:
+        """Calculate time in seconds spent in the recovery for each crew member."""
+        return [self.duration - drive_time for drive_time in self.drive_times]
