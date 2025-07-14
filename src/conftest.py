@@ -14,7 +14,7 @@ def gate_data() -> GateData:
     test_folder = os.path.join(os.path.dirname(__file__), "..", "test_data")
     periodic_df: DataSet[PeriodicSchema] = pd.read_csv(os.path.join(test_folder, "periodic.csv"))  # type: ignore
     aperiodic_df: DataSet[AperiodicSchema] = pd.read_csv(os.path.join(test_folder, "aperiodic.csv"))  # type: ignore
-    return GateData(periodic=periodic_df, aperiodic=aperiodic_df)
+    return GateData(periodic=periodic_df, aperiodic=aperiodic_df, filename="test.xlsx")
 
 
 @pytest.fixture
@@ -28,4 +28,4 @@ def avg_stroke() -> AvgStroke:
     df: DataSet[AvgStrokeSchema] = pd.read_csv(
         os.path.join(test_folder, "avg_stroke.csv"), index_col="NormalizedTime"
     )  # type: ignore
-    return AvgStroke(df, 1.7)
+    return AvgStroke(df, duration=1.7, filename="test.xlsx")

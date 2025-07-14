@@ -1,3 +1,4 @@
+import dataclasses
 from dataclasses import dataclass
 from typing import Self
 
@@ -16,12 +17,15 @@ class AvgStrokeSchema:
 @dataclass
 class AvgStroke:
     df: DataSet[AvgStrokeSchema]
+    _: dataclasses.KW_ONLY
     duration: float
+    filename: str
 
     @classmethod
     def assert_equal(cls, expected: Self, actual: Self) -> None:
         pd.testing.assert_frame_equal(expected.df, actual.df)
         assert np.isclose(expected.duration, actual.duration, atol=0.01)
+        assert expected.filename == actual.filename
 
     @property
     def min_speed(self) -> float:
