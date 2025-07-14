@@ -110,4 +110,7 @@ class AvgStroke:
         `loop` is a flag that when set, connects the first and last points."""
         xs = self.get_column_values(x)
         ys = self.get_column_values(y)
-        return go.Scatter(x=xs, y=ys)
+        if loop:
+            xs = np.concat([xs, [xs[0]]])
+            ys = np.concat([ys, [ys[0]]])
+        return go.Scatter(x=xs, y=ys, mode="lines")

@@ -114,3 +114,13 @@ def test_generate_no_loop_graph(avg_stroke: AvgStroke):
     graph = avg_stroke.generate_graph(x="NormalizedTime", y="Speed", loop=False)
     np.testing.assert_array_equal(graph.x, np.arange(100))
     assert graph.y[0] != graph.y[-1]
+    assert graph.mode == "lines"
+
+
+def test_generate_loop_graph(avg_stroke: AvgStroke):
+    graph = avg_stroke.generate_graph(x="StrokeGateAngle", y="Accel", loop=True)
+    assert len(graph.x) == 101
+    assert len(graph.y) == 101
+    assert graph.x[0] == graph.x[-1]
+    assert graph.y[0] == graph.y[-1]
+    assert graph.mode == "lines"
