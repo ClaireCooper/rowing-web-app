@@ -1,25 +1,25 @@
-from dataclasses import dataclass
-import itertools
+import dataclasses
+from dataclasses import dataclass, field
 import textwrap
-from typing import Any, ClassVar
+from typing import ClassVar
 
 
 @dataclass
 class TableRow:
     name: str
-    values: list[Any]
+    values: list[str]
 
     def to_tex(self) -> str:
-        columns = [str(column) for column in itertools.chain([self.name], self.values)]
-        return " & ".join(columns) + r" \\"
+        return " & ".join([self.name] + self.values) + r" \\"
 
 
 @dataclass
 class Table:
     filenames: list[str]
     focus_name: str
-    full_piece_rows: list[TableRow]
-    focus_rows: list[TableRow]
+    _: dataclasses.KW_ONLY
+    full_piece_rows: list[TableRow] = field(default_factory=list)
+    focus_rows: list[TableRow] = field(default_factory=list)
 
     TEMPLATE: ClassVar[str] = textwrap.dedent(r"""
         \begin{{tabular}}{{@{{}} r c c @{{}}}}
@@ -33,14 +33,17 @@ class Table:
         \end{{tabular}}
     """)
 
-    def __init__(self, filenames: list[str], focus_name: str) -> None:
-        self.filenames = filenames
-        self.focus_name = focus_name
-        self.full_piece_rows = []
-        self.focus_rows = []
-
     def to_tex(self) -> str:
+        """Create a LaTeX string for the table."""
         formatted_filenames = " & ".join([rf"\textbf{{{filename}}}" for filename in self.filenames])
         return self.TEMPLATE.format(
             formatted_filenames=formatted_filenames, focus_name=self.focus_name
         )
+
+    def add_full_piece_row(self, row_name: str, values: list[str]) -> None:
+        """Add a row to the full piece section of the table."""
+        self.full_piece_rows.append(TableRow(row_name, values))
+
+    def add_focus_row(self, row_name: str, values: list[str]) -> None:
+        """Add a row to the focus section of the table."""
+        self.focus_rows.append(TableRow(row_name, values))
