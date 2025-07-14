@@ -152,6 +152,9 @@ class AvgStroke:
                 for y_axis in y_axes
                 for x_axis, _ in x_axes_and_loop
             ],
+            specs=[[{}] * num_cols] * num_rows,
+            horizontal_spacing=0.05,
+            vertical_spacing=0.1,
         )
 
         subplot_titles = []
@@ -164,5 +167,28 @@ class AvgStroke:
                         trace.update(showlegend=False)
                     trace.update(marker=dict(color=color))
                     fig.add_trace(trace, row=row, col=col)
+
+        fig.update_layout(
+            paper_bgcolor="white",
+            plot_bgcolor="white",
+            legend=dict(
+                orientation="h",
+                yanchor="bottom",
+                y=-0.08,
+                xanchor="auto",
+                x=0.5,
+            ),
+        )
+        for axis in fig.layout:
+            if axis.startswith("xaxis") or axis.startswith("yaxis"):
+                fig.layout[axis].showticklabels = True
+                fig.layout[axis].showline = True
+                fig.layout[axis].linecolor = "black"
+                fig.layout[axis].linewidth = 1
+                fig.layout[axis].showgrid = True
+                fig.layout[axis].gridcolor = "lightgray"
+                fig.layout[axis].mirror = True
+                fig.layout[axis].zeroline = False
+                fig.layout[axis].automargin = True
 
         return fig
