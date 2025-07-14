@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import itertools
 import textwrap
 from typing import Any, ClassVar
 
@@ -7,6 +8,10 @@ from typing import Any, ClassVar
 class TableRow:
     name: str
     values: list[Any]
+
+    def to_tex(self) -> str:
+        columns = [str(column) for column in itertools.chain([self.name], self.values)]
+        return " & ".join(columns) + r" \\"
 
 
 @dataclass
