@@ -1,5 +1,7 @@
+kaleido
 numpy
 openpyxl
 pandas
+plotly
 scipy
 strictly-typed-pandas
