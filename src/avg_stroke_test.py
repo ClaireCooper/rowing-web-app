@@ -86,3 +86,25 @@ def test_drive_time(avg_stroke: AvgStroke):
 def test_recovery_time(avg_stroke: AvgStroke):
     expected_recovery_times = [0.73, 0.75, 0.73, 0.75, 0.77, 0.80, 0.78, 0.78]
     assert np.allclose(expected_recovery_times, avg_stroke.recovery_times, atol=0.01)
+
+
+@pytest.mark.parametrize(
+    "column",
+    [
+        "Speed",
+        "StrokeGateAngle",
+    ],
+)
+def test_get_column_values(avg_stroke: AvgStroke, column: str):
+    column_values = avg_stroke.get_column_values(column)
+    assert isinstance(column_values, np.ndarray)
+    pd.testing.assert_series_equal(
+        avg_stroke.df[column],
+        pd.Series(column_values, index=avg_stroke.df.index, name=column),
+    )
+
+
+def test_get_index_column_values(avg_stroke: AvgStroke):
+    column_values = avg_stroke.get_column_values("NormalizedTime")
+    assert isinstance(column_values, np.ndarray)
+    np.testing.assert_array_equal(column_values, avg_stroke.df.index)

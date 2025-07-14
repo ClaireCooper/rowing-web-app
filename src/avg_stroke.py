@@ -95,3 +95,11 @@ class AvgStroke:
     def recovery_times(self) -> list[float]:
         """Calculate time in seconds spent in the recovery for each crew member."""
         return [self.duration - drive_time for drive_time in self.drive_times]
+
+    def get_column_values(self, column_name: str) -> np.ndarray:
+        """Return the values from the column or index with `column_name` as an array."""
+        if column_name == self.df.index.name:
+            column = self.df.index
+        else:
+            column = self.df[column_name]
+        return column.values  # type: ignore
