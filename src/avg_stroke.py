@@ -128,13 +128,14 @@ class AvgStroke:
         """Generate 2x2 grid of charts for report.
         The charts display gate angle and normalized time against speed and acceleration."""
 
-        x_axes_and_loop = [
-            ("StrokeGateAngle", True),
-            ("NormalizedTime", False),
+        x_axes_and_loop_and_padding = [
+            ("StrokeGateAngle", True, 5.0),
+            ("NormalizedTime", False, 0.0),
         ]
+
         y_axes = ["Accel", "Speed"]
         num_rows = len(y_axes)
-        num_cols = len(x_axes_and_loop)
+        num_cols = len(x_axes_and_loop_and_padding)
 
         title_mapping = {
             "StrokeGateAngle": "Gate Angle (deg)",
@@ -150,7 +151,7 @@ class AvgStroke:
             subplot_titles=[
                 f"{title_mapping[x_axis]} vs {title_mapping[y_axis]}"
                 for y_axis in y_axes
-                for x_axis, _ in x_axes_and_loop
+                for x_axis, *_ in x_axes_and_loop_and_padding
             ],
             specs=[[{}] * num_cols] * num_rows,
             horizontal_spacing=0.05,
@@ -159,7 +160,7 @@ class AvgStroke:
 
         subplot_titles = []
         for row, y_axis in enumerate(y_axes, 1):
-            for col, (x_axis, loop) in enumerate(x_axes_and_loop, 1):
+            for col, (x_axis, loop, padding) in enumerate(x_axes_and_loop_and_padding, 1):
                 subplot_titles.append(f"{x_axis} vs {y_axis}")
                 for avg_stroke, color in zip(avg_strokes, px.colors.qualitative.Plotly):
                     trace = avg_stroke.generate_graph(x=x_axis, y=y_axis, loop=loop)
@@ -167,6 +168,13 @@ class AvgStroke:
                         trace.update(showlegend=False)
                     trace.update(marker=dict(color=color))
                     fig.add_trace(trace, row=row, col=col)
+                    hidden_trace = go.Scatter(
+                        x=[trace.x.min() - padding, trace.x.max() + padding],
+                        y=[trace.y.min(), trace.y.max()],
+                        mode="none",
+                        showlegend=False,
+                    )
+                    fig.add_trace(hidden_trace, row=row, col=col)
 
         fig.update_layout(
             paper_bgcolor="white",
