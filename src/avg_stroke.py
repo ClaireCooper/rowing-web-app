@@ -133,8 +133,25 @@ class AvgStroke:
             ("NormalizedTime", False),
         ]
         y_axes = ["Accel", "Speed"]
+        num_rows = len(y_axes)
+        num_cols = len(x_axes_and_loop)
+
+        title_mapping = {
+            "StrokeGateAngle": "Gate Angle (deg)",
+            "NormalizedTime": "Normalized Time (%)",
+            "Speed": "Speed (m/s)",
+            "Accel": "Acceleration (m/s²)",
+        }
         fig = make_subplots(
-            rows=len(y_axes), cols=len(x_axes_and_loop), shared_xaxes=True, shared_yaxes=True
+            rows=num_rows,
+            cols=num_cols,
+            shared_xaxes=True,
+            shared_yaxes=True,
+            subplot_titles=[
+                f"{title_mapping[x_axis]} vs {title_mapping[y_axis]}"
+                for y_axis in y_axes
+                for x_axis, _ in x_axes_and_loop
+            ],
         )
 
         subplot_titles = []

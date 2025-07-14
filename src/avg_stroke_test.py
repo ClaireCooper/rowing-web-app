@@ -143,10 +143,14 @@ def test_generate_figure(avg_stroke: AvgStroke):
         return generate_graph(x, y, loop=loop)
 
     with patch.object(avg_stroke, "generate_graph", generate_graph_mock):
-        AvgStroke.generate_report_graphs([avg_stroke])
+        fig = AvgStroke.generate_report_graphs([avg_stroke])
 
     assert len(call_history) == 4
     assert dict(x="NormalizedTime", y="Accel", loop=False) in call_history
     assert dict(x="NormalizedTime", y="Speed", loop=False) in call_history
     assert dict(x="StrokeGateAngle", y="Accel", loop=True) in call_history
     assert dict(x="StrokeGateAngle", y="Speed", loop=True) in call_history
+    assert fig.layout.annotations[0].text == "Gate Angle (deg) vs Acceleration (m/s²)"
+    assert fig.layout.annotations[1].text == "Normalized Time (%) vs Acceleration (m/s²)"
+    assert fig.layout.annotations[2].text == "Gate Angle (deg) vs Speed (m/s)"
+    assert fig.layout.annotations[3].text == "Normalized Time (%) vs Speed (m/s)"
