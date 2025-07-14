@@ -26,9 +26,11 @@ class Table:
         \toprule
         \textbf{{Full piece}} & {formatted_filenames} \\
         \midrule
+        {full_piece_rows}
         \midrule
         \textbf{{{focus_name}}} \\
         \midrule
+        {focus_rows}
         \bottomrule
         \end{{tabular}}
     """)
@@ -36,8 +38,13 @@ class Table:
     def to_tex(self) -> str:
         """Create a LaTeX string for the table."""
         formatted_filenames = " & ".join([rf"\textbf{{{filename}}}" for filename in self.filenames])
+        full_piece_rows = "\n".join(row.to_tex() for row in self.full_piece_rows)
+        focus_rows = "\n".join(row.to_tex() for row in self.focus_rows)
         return self.TEMPLATE.format(
-            formatted_filenames=formatted_filenames, focus_name=self.focus_name
+            formatted_filenames=formatted_filenames,
+            focus_name=self.focus_name,
+            full_piece_rows=full_piece_rows,
+            focus_rows=focus_rows,
         )
 
     def add_full_piece_row(self, row_name: str, values: list[str]) -> None:
