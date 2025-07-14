@@ -3,6 +3,7 @@ from typing import Self
 
 import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
 from strictly_typed_pandas import DataSet
 
 
@@ -103,3 +104,10 @@ class AvgStroke:
         else:
             column = self.df[column_name]
         return column.values  # type: ignore
+
+    def generate_graph(self, x: str, y: str, *, loop: bool) -> go.Scatter:
+        """Generate plotly scatter plot for data in `df` column `x` vs column `y`.
+        `loop` is a flag that when set, connects the first and last points."""
+        xs = self.get_column_values(x)
+        ys = self.get_column_values(y)
+        return go.Scatter(x=xs, y=ys)

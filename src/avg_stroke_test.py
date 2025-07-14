@@ -108,3 +108,9 @@ def test_get_index_column_values(avg_stroke: AvgStroke):
     column_values = avg_stroke.get_column_values("NormalizedTime")
     assert isinstance(column_values, np.ndarray)
     np.testing.assert_array_equal(column_values, avg_stroke.df.index)
+
+
+def test_generate_no_loop_graph(avg_stroke: AvgStroke):
+    graph = avg_stroke.generate_graph(x="NormalizedTime", y="Speed", loop=False)
+    np.testing.assert_array_equal(graph.x, np.arange(100))
+    assert graph.y[0] != graph.y[-1]
