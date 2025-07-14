@@ -22,7 +22,7 @@ def piece_summary() -> PieceSummary:
     return PieceSummary(num_strokes=5.90, distance=59.25, duration=9.98, avg_power=229.6)
 
 
-@pytest.fixture
+# @pytest.fixture
 def avg_stroke() -> AvgStroke:
     test_folder = os.path.join(os.path.dirname(__file__), "..", "test_data")
     df: DataSet[AvgStrokeSchema] = pd.read_csv(

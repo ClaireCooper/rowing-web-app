@@ -1,5 +1,8 @@
+from unittest.mock import patch
+
 import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
 import pytest
 
 from .avg_stroke import AvgStroke
@@ -113,14 +116,37 @@ def test_get_index_column_values(avg_stroke: AvgStroke):
 def test_generate_no_loop_graph(avg_stroke: AvgStroke):
     graph = avg_stroke.generate_graph(x="NormalizedTime", y="Speed", loop=False)
     np.testing.assert_array_equal(graph.x, np.arange(100))
+    assert graph.y is not None
     assert graph.y[0] != graph.y[-1]
     assert graph.mode == "lines"
+    assert graph.name == avg_stroke.filename.split(".")[0]
 
 
 def test_generate_loop_graph(avg_stroke: AvgStroke):
     graph = avg_stroke.generate_graph(x="StrokeGateAngle", y="Accel", loop=True)
-    assert len(graph.x) == 101
-    assert len(graph.y) == 101
+    assert graph.x is not None
+    assert graph.y is not None
+    assert len(graph.x) == 101  # type: ignore
+    assert len(graph.y) == 101  # type: ignore
     assert graph.x[0] == graph.x[-1]
     assert graph.y[0] == graph.y[-1]
     assert graph.mode == "lines"
+    assert graph.name == avg_stroke.filename.split(".")[0]
+
+
+def test_generate_figure(avg_stroke: AvgStroke):
+    generate_graph = avg_stroke.generate_graph
+    call_history = []
+
+    def generate_graph_mock(x: str, y: str, *, loop: bool) -> go.Scatter:
+        call_history.append(dict(x=x, y=y, loop=loop))
+        return generate_graph(x, y, loop=loop)
+
+    with patch.object(avg_stroke, "generate_graph", generate_graph_mock):
+        AvgStroke.generate_report_graphs([avg_stroke])
+
+    assert len(call_history) == 4
+    assert dict(x="NormalizedTime", y="Accel", loop=False) in call_history
+    assert dict(x="NormalizedTime", y="Speed", loop=False) in call_history
+    assert dict(x="StrokeGateAngle", y="Accel", loop=True) in call_history
+    assert dict(x="StrokeGateAngle", y="Speed", loop=True) in call_history

@@ -1,10 +1,13 @@
 import dataclasses
 from dataclasses import dataclass
+import os.path
 from typing import Self
 
 import numpy as np
 import pandas as pd
+import plotly.express as px
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 from strictly_typed_pandas import DataSet
 
 
@@ -117,4 +120,32 @@ class AvgStroke:
         if loop:
             xs = np.concat([xs, [xs[0]]])
             ys = np.concat([ys, [ys[0]]])
-        return go.Scatter(x=xs, y=ys, mode="lines")
+        name, _ = os.path.splitext(self.filename)
+        return go.Scatter(x=xs, y=ys, mode="lines", name=name)
+
+    @classmethod
+    def generate_report_graphs(cls, avg_strokes: list[Self]) -> go.Figure:
+        """Generate 2x2 grid of charts for report.
+        The charts display gate angle and normalized time against speed and acceleration."""
+
+        x_axes_and_loop = [
+            ("StrokeGateAngle", True),
+            ("NormalizedTime", False),
+        ]
+        y_axes = ["Accel", "Speed"]
+        fig = make_subplots(
+            rows=len(y_axes), cols=len(x_axes_and_loop), shared_xaxes=True, shared_yaxes=True
+        )
+
+        subplot_titles = []
+        for row, y_axis in enumerate(y_axes, 1):
+            for col, (x_axis, loop) in enumerate(x_axes_and_loop, 1):
+                subplot_titles.append(f"{x_axis} vs {y_axis}")
+                for avg_stroke, color in zip(avg_strokes, px.colors.qualitative.Plotly):
+                    trace = avg_stroke.generate_graph(x=x_axis, y=y_axis, loop=loop)
+                    if not (row == 1 and col == 1):
+                        trace.update(showlegend=False)
+                    trace.update(marker=dict(color=color))
+                    fig.add_trace(trace, row=row, col=col)
+
+        return fig
