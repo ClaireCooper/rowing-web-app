@@ -25,5 +25,7 @@ def piece_summary() -> PieceSummary:
 @pytest.fixture
 def avg_stroke() -> AvgStroke:
     test_folder = os.path.join(os.path.dirname(__file__), "..", "test_data")
-    df: DataSet[AvgStrokeSchema] = pd.read_csv(os.path.join(test_folder, "avg_stroke.csv"))  # type: ignore
+    df: DataSet[AvgStrokeSchema] = pd.read_csv(
+        os.path.join(test_folder, "avg_stroke.csv"), index_col="NormalizedTime"
+    )  # type: ignore
     return AvgStroke(df, 1.7)

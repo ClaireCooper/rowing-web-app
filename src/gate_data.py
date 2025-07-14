@@ -372,8 +372,11 @@ class GateData:
         piece_duration = self.calculate_duration_from(trimmed_df)
         num_strokes = self.calculate_strokes_from(trimmed_df)
 
+        avg_stroke_df = pd.DataFrame(df_dict)
+        avg_stroke_df.index.rename("NormalizedTime", inplace=True)
+
         return AvgStroke(
-            pd.DataFrame(df_dict),  # type: ignore
+            avg_stroke_df,  # type: ignore
             duration=piece_duration / num_strokes,
         )
 
