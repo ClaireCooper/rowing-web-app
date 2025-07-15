@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from typing import Self
 
+import numpy as np
+
 from .avg_stroke import AvgStroke
 from .gate_data import GateData
 from .piece_stats import PieceStats
@@ -11,6 +13,7 @@ class ReportInfo:
     full_piece_stats: PieceStats
     focus_stats: PieceStats
     focus_stroke: AvgStroke
+    focus_distance_range: tuple[float, float]
 
     @classmethod
     def load_xlsx(cls, filename: str, *, start_distance: float, end_distance: float) -> Self:
@@ -23,7 +26,10 @@ class ReportInfo:
         focus_stats = focus_gate_data.to_piece_stats()
         focus_stroke = focus_gate_data.to_avg_stroke()
         return cls(
-            full_piece_stats=full_piece_stats, focus_stats=focus_stats, focus_stroke=focus_stroke
+            full_piece_stats=full_piece_stats,
+            focus_stats=focus_stats,
+            focus_stroke=focus_stroke,
+            focus_distance_range=(start_distance, end_distance),
         )
 
     @classmethod
@@ -31,3 +37,4 @@ class ReportInfo:
         PieceStats.assert_equal(expected.full_piece_stats, actual.full_piece_stats)
         PieceStats.assert_equal(expected.focus_stats, actual.focus_stats)
         AvgStroke.assert_equal(expected.focus_stroke, actual.focus_stroke)
+        np.testing.assert_allclose(actual.focus_distance_range, expected.focus_distance_range)

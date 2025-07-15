@@ -65,7 +65,10 @@ def report_info(
     extended_test_path: str,
 ) -> ReportInfo:
     report_info = ReportInfo(
-        full_piece_stats=extended_piece_stats, focus_stats=piece_stats, focus_stroke=avg_stroke
+        full_piece_stats=extended_piece_stats,
+        focus_stats=piece_stats,
+        focus_stroke=avg_stroke,
+        focus_distance_range=(2.42, 61.80),
     )
     report_info.focus_stroke.filename = os.path.basename(extended_test_path)
     return report_info

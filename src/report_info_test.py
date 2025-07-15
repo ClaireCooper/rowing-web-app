@@ -1,12 +1,7 @@
-from .avg_stroke import AvgStroke
-from .piece_stats import PieceStats
 from .report_info import ReportInfo
 
 
 def test_load_xlsx(
-    piece_stats: PieceStats,
-    avg_stroke: AvgStroke,
-    extended_piece_stats: PieceStats,
     extended_test_path: str,
     report_info: ReportInfo,
 ):
