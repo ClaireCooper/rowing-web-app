@@ -1,4 +1,3 @@
-import os.path
 import textwrap
 
 import numpy as np
@@ -362,10 +361,8 @@ def test_clean_section():
     pd.testing.assert_frame_equal(expected_df, clean_df)
 
 
-def test_load_xlsx(gate_data: GateData):
-    test_folder = os.path.join(os.path.dirname(__file__), "..", "test_data")
-    test_filename = os.path.join(test_folder, "test.xlsx")
-    loaded_gate_data = GateData.load_xlsx(test_filename)
+def test_load_xlsx(gate_data: GateData, test_path: str):
+    loaded_gate_data = GateData.load_xlsx(test_path)
     GateData.assert_equal(gate_data, loaded_gate_data)
 
 

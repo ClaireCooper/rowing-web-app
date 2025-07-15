@@ -10,11 +10,32 @@ from .piece_stats import PieceStats
 
 
 @pytest.fixture
-def gate_data() -> GateData:
-    test_folder = os.path.join(os.path.dirname(__file__), "..", "test_data")
+def test_folder() -> str:
+    return os.path.join(os.path.dirname(__file__), "..", "test_data")
+
+
+@pytest.fixture
+def test_path(test_folder: str) -> str:
+    return os.path.join(test_folder, "test.xlsx")
+
+
+@pytest.fixture
+def extended_test_path(test_folder: str) -> str:
+    return os.path.join(test_folder, "test_extended.xlsx")
+
+
+@pytest.fixture
+def gate_data(test_folder: str, test_path: str) -> GateData:
     periodic_df: DataSet[PeriodicSchema] = pd.read_csv(os.path.join(test_folder, "periodic.csv"))  # type: ignore
     aperiodic_df: DataSet[AperiodicSchema] = pd.read_csv(os.path.join(test_folder, "aperiodic.csv"))  # type: ignore
-    return GateData(periodic=periodic_df, aperiodic=aperiodic_df, filename="test.xlsx")
+    return GateData(
+        periodic=periodic_df, aperiodic=aperiodic_df, filename=os.path.basename(test_path)
+    )
+
+
+@pytest.fixture
+def extended_gate_data(extended_test_path: str) -> GateData:
+    return GateData.load_xlsx(extended_test_path)
 
 
 @pytest.fixture
@@ -23,9 +44,13 @@ def piece_stats() -> PieceStats:
 
 
 @pytest.fixture
-def avg_stroke() -> AvgStroke:
-    test_folder = os.path.join(os.path.dirname(__file__), "..", "test_data")
+def extended_piece_stats() -> PieceStats:
+    return PieceStats(num_strokes=6.38, distance=64.42, duration=10.8, avg_power=231.4)
+
+
+@pytest.fixture
+def avg_stroke(test_folder: str, test_path: str) -> AvgStroke:
     df: DataSet[AvgStrokeSchema] = pd.read_csv(
         os.path.join(test_folder, "avg_stroke.csv"), index_col="NormalizedTime"
     )  # type: ignore
-    return AvgStroke(df, duration=1.7, filename="test.xlsx")
+    return AvgStroke(df, duration=1.7, filename=os.path.basename(test_path))
