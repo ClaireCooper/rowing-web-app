@@ -5,7 +5,7 @@ import numpy as np
 
 
 @dataclass(kw_only=True)
-class PieceSummary:
+class PieceStats:
     num_strokes: float
     avg_power: float
     distance: float

@@ -6,7 +6,7 @@ from strictly_typed_pandas import DataSet
 
 from .avg_stroke import AvgStroke, AvgStrokeSchema
 from .gate_data import AperiodicSchema, GateData, PeriodicSchema
-from .piece_summary import PieceSummary
+from .piece_stats import PieceStats
 
 
 @pytest.fixture
@@ -18,8 +18,8 @@ def gate_data() -> GateData:
 
 
 @pytest.fixture
-def piece_summary() -> PieceSummary:
-    return PieceSummary(num_strokes=5.90, distance=59.25, duration=9.98, avg_power=229.6)
+def piece_stats() -> PieceStats:
+    return PieceStats(num_strokes=5.90, distance=59.25, duration=9.98, avg_power=229.6)
 
 
 @pytest.fixture

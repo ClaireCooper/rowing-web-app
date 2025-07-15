@@ -11,7 +11,7 @@ from scipy.interpolate import CubicSpline
 from strictly_typed_pandas import DataSet
 
 from .avg_stroke import AvgStroke
-from .piece_summary import PieceSummary
+from .piece_stats import PieceStats
 
 
 class PeriodicSchema:
@@ -350,9 +350,9 @@ class GateData:
         pd.testing.assert_frame_equal(expected_gate_data.aperiodic, actual_gate_data.aperiodic)
         assert expected_gate_data.filename == actual_gate_data.filename
 
-    def to_piece_summary(self) -> PieceSummary:
+    def to_piece_stats(self) -> PieceStats:
         """Create summary statistics."""
-        return PieceSummary(
+        return PieceStats(
             num_strokes=self.calculate_strokes(),
             avg_power=self.calculate_power(),
             distance=self.calculate_distance(),
