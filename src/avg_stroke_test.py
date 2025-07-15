@@ -114,24 +114,24 @@ def test_get_index_column_values(avg_stroke: AvgStroke):
 
 
 def test_generate_no_loop_graph(avg_stroke: AvgStroke):
-    graph = avg_stroke.generate_graph(x="NormalizedTime", y="Speed", loop=False)
-    np.testing.assert_array_equal(graph.x, np.arange(100))
-    assert graph.y is not None
-    assert graph.y[0] != graph.y[-1]
-    assert graph.mode == "lines"
-    assert graph.name == avg_stroke.filename.split(".")[0]
+    figure = avg_stroke.generate_graph(x="NormalizedTime", y="Speed", loop=False)
+    np.testing.assert_array_equal(figure.x, np.arange(100))
+    assert figure.y is not None
+    assert figure.y[0] != figure.y[-1]
+    assert figure.mode == "lines"
+    assert figure.name == avg_stroke.filename.split(".")[0]
 
 
 def test_generate_loop_graph(avg_stroke: AvgStroke):
-    graph = avg_stroke.generate_graph(x="StrokeGateAngle", y="Accel", loop=True)
-    assert graph.x is not None
-    assert graph.y is not None
-    assert len(graph.x) == 101  # type: ignore
-    assert len(graph.y) == 101  # type: ignore
-    assert graph.x[0] == graph.x[-1]
-    assert graph.y[0] == graph.y[-1]
-    assert graph.mode == "lines"
-    assert graph.name == avg_stroke.filename.split(".")[0]
+    figure = avg_stroke.generate_graph(x="StrokeGateAngle", y="Accel", loop=True)
+    assert figure.x is not None
+    assert figure.y is not None
+    assert len(figure.x) == 101  # type: ignore
+    assert len(figure.y) == 101  # type: ignore
+    assert figure.x[0] == figure.x[-1]
+    assert figure.y[0] == figure.y[-1]
+    assert figure.mode == "lines"
+    assert figure.name == avg_stroke.filename.split(".")[0]
 
 
 def test_generate_figure(avg_stroke: AvgStroke):
@@ -143,7 +143,7 @@ def test_generate_figure(avg_stroke: AvgStroke):
         return generate_graph(x, y, loop=loop)
 
     with patch.object(avg_stroke, "generate_graph", generate_graph_mock):
-        fig = AvgStroke.generate_report_graphs([avg_stroke])
+        fig = AvgStroke.generate_report_figure([avg_stroke])
 
     assert len(call_history) == 4
     assert dict(x="NormalizedTime", y="Accel", loop=False) in call_history

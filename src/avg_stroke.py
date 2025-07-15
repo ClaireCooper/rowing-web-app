@@ -124,9 +124,9 @@ class AvgStroke:
         return go.Scatter(x=xs, y=ys, mode="lines", name=name)
 
     @classmethod
-    def generate_report_graphs(cls, avg_strokes: list[Self]) -> go.Figure:
-        """Generate 2x2 grid of charts for report.
-        The charts display gate angle and normalized time against speed and acceleration."""
+    def generate_report_figure(cls, avg_strokes: list[Self]) -> go.Figure:
+        """Generate 2x2 grid of graphs for report.
+        The graphs display gate angle and normalized time against speed and acceleration."""
 
         x_axes_and_loop_and_padding = [
             ("StrokeGateAngle", True, 5.0),
