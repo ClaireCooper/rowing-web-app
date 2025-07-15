@@ -1,5 +1,7 @@
+from matplotlib.figure import Figure
 import pytest
 
+from ..avg_stroke import AvgStroke
 from .table import Table
 
 
@@ -30,3 +32,8 @@ def piece_and_focus_table(empty_table: Table) -> Table:
     table.add_focus_row("Drive time crew range (s)", ["0.87-0.99", "0.84-0.92"])
     table.add_full_piece_row("Distance (m)", ["200", "3000"])
     return table
+
+
+@pytest.fixture
+def figure(avg_stroke: AvgStroke) -> Figure:
+    return AvgStroke.generate_report_figure([avg_stroke])
