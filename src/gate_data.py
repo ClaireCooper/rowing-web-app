@@ -202,7 +202,7 @@ class GateData:
 
     @classmethod
     def load_xlsx(cls, filepath: str) -> Self:
-        """Load GateData from Excel spreadsheet exported from PowerLine."""
+        """Load `GateData` from Excel spreadsheet exported from PowerLine."""
         df = pd.read_excel(filepath, header=None)
         text = df.to_csv(header=False, index=False)
         _, *sections = re.split(r"^=====,", text, flags=re.MULTILINE)

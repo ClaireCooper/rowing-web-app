@@ -1,0 +1,33 @@
+from dataclasses import dataclass
+from typing import Self
+
+from .avg_stroke import AvgStroke
+from .gate_data import GateData
+from .piece_stats import PieceStats
+
+
+@dataclass(kw_only=True)
+class ReportInfo:
+    full_piece_stats: PieceStats
+    focus_stats: PieceStats
+    focus_stroke: AvgStroke
+
+    @classmethod
+    def load_xlsx(cls, filename: str, *, start_distance: float, end_distance: float) -> Self:
+        """Generate `ReportInfo` from Excel spreadsheet, generating stats and averaging strokes."""
+        gate_data = GateData.load_xlsx(filename)
+        focus_gate_data = gate_data.trim_to_distance(
+            start_distance=start_distance, end_distance=end_distance
+        )
+        full_piece_stats = gate_data.to_piece_stats()
+        focus_stats = focus_gate_data.to_piece_stats()
+        focus_stroke = focus_gate_data.to_avg_stroke()
+        return cls(
+            full_piece_stats=full_piece_stats, focus_stats=focus_stats, focus_stroke=focus_stroke
+        )
+
+    @classmethod
+    def assert_equal(cls, expected: Self, actual: Self) -> None:
+        PieceStats.assert_equal(expected.full_piece_stats, actual.full_piece_stats)
+        PieceStats.assert_equal(expected.focus_stats, actual.focus_stats)
+        AvgStroke.assert_equal(expected.focus_stroke, actual.focus_stroke)
