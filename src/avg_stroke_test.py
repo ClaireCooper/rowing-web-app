@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -114,24 +115,27 @@ def test_get_index_column_values(avg_stroke: AvgStroke):
 
 
 def test_generate_no_loop_graph(avg_stroke: AvgStroke):
-    figure = avg_stroke.generate_graph(x="NormalizedTime", y="Speed", loop=False)
-    np.testing.assert_array_equal(figure.x, np.arange(100))
-    assert figure.y is not None
-    assert figure.y[0] != figure.y[-1]
-    assert figure.mode == "lines"
-    assert figure.name == avg_stroke.filename.split(".")[0]
+    fig, ax = plt.subplots(1, 1)
+    avg_stroke.generate_graph(ax=ax, x="NormalizedTime", y="Speed", loop=False)
+    [line] = ax.get_lines()
+    xdata = line.get_xdata()
+    ydata = line.get_ydata()
+    np.testing.assert_array_equal(xdata, np.arange(100))
+    assert ydata[0] != ydata[-1]
+    assert line.get_label() == avg_stroke.filename.split(".")[0]
 
 
 def test_generate_loop_graph(avg_stroke: AvgStroke):
-    figure = avg_stroke.generate_graph(x="StrokeGateAngle", y="Accel", loop=True)
-    assert figure.x is not None
-    assert figure.y is not None
-    assert len(figure.x) == 101  # type: ignore
-    assert len(figure.y) == 101  # type: ignore
-    assert figure.x[0] == figure.x[-1]
-    assert figure.y[0] == figure.y[-1]
-    assert figure.mode == "lines"
-    assert figure.name == avg_stroke.filename.split(".")[0]
+    fig, ax = plt.subplots(1, 1)
+    avg_stroke.generate_graph(ax=ax, x="StrokeGateAngle", y="Accel", loop=True)
+    [line] = ax.get_lines()
+    xdata = line.get_xdata()
+    ydata = line.get_ydata()
+    assert len(xdata) == 101
+    assert len(ydata) == 101
+    assert xdata[0] == xdata[-1]
+    assert ydata[0] == ydata[-1]
+    assert line.get_label() == avg_stroke.filename.split(".")[0]
 
 
 def test_generate_figure(avg_stroke: AvgStroke):

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import os.path
 from typing import Self
 
+import matplotlib
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -112,8 +113,8 @@ class AvgStroke:
             column = self.df[column_name]
         return column.values  # type: ignore
 
-    def generate_graph(self, x: str, y: str, *, loop: bool) -> go.Scatter:
-        """Generate plotly scatter plot for data in `df` column `x` vs column `y`.
+    def generate_graph(self, ax: matplotlib.axes.Axes, x: str, y: str, *, loop: bool) -> None:
+        """Plot line on `ax` showing data in `df` column `x` vs column `y`.
         `loop` is a flag that when set, connects the first and last points."""
         xs = self.get_column_values(x)
         ys = self.get_column_values(y)
@@ -121,7 +122,7 @@ class AvgStroke:
             xs = np.concat([xs, [xs[0]]])
             ys = np.concat([ys, [ys[0]]])
         name, _ = os.path.splitext(self.filename)
-        return go.Scatter(x=xs, y=ys, mode="lines", name=name)
+        ax.plot(xs, ys, label=name)
 
     @classmethod
     def generate_report_figure(cls, avg_strokes: list[Self]) -> go.Figure:
