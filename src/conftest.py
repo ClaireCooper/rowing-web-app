@@ -7,6 +7,7 @@ from strictly_typed_pandas import DataSet
 from .avg_stroke import AvgStroke, AvgStrokeSchema
 from .gate_data import AperiodicSchema, GateData, PeriodicSchema
 from .piece_stats import PieceStats
+from .report_info import ReportInfo
 
 
 @pytest.fixture
@@ -54,3 +55,17 @@ def avg_stroke(test_folder: str, test_path: str) -> AvgStroke:
         os.path.join(test_folder, "avg_stroke.csv"), index_col="NormalizedTime"
     )  # type: ignore
     return AvgStroke(df, duration=1.7, filename=os.path.basename(test_path))
+
+
+@pytest.fixture
+def report_info(
+    extended_piece_stats: PieceStats,
+    piece_stats: PieceStats,
+    avg_stroke: AvgStroke,
+    extended_test_path: str,
+) -> ReportInfo:
+    report_info = ReportInfo(
+        full_piece_stats=extended_piece_stats, focus_stats=piece_stats, focus_stroke=avg_stroke
+    )
+    report_info.focus_stroke.filename = os.path.basename(extended_test_path)
+    return report_info

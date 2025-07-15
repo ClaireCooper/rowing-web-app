@@ -16,7 +16,7 @@ class TableRow:
 @dataclass
 class Table:
     filenames: list[str]
-    focus_name: str
+    focus_names: list[str]
     _: dataclasses.KW_ONLY
     full_piece_rows: list[TableRow] = field(default_factory=list)
     focus_rows: list[TableRow] = field(default_factory=list)
@@ -28,7 +28,7 @@ class Table:
         \midrule
         {full_piece_rows}
         \midrule
-        \textbf{{{focus_name}}} \\
+        \textbf{{Focus}} & {formatted_focus_names} \\
         \midrule
         {focus_rows}
         \bottomrule
@@ -40,10 +40,13 @@ class Table:
         formatted_filenames = " & ".join([rf"\textbf{{{filename}}}" for filename in self.filenames])
         full_piece_rows = "\n".join(row.to_tex() for row in self.full_piece_rows)
         focus_rows = "\n".join(row.to_tex() for row in self.focus_rows)
+        formatted_focus_names = " & ".join(
+            [rf"\textbf{{{focus_name}}}" for focus_name in self.focus_names]
+        )
         return self.TEMPLATE.format(
             formatted_filenames=formatted_filenames,
-            focus_name=self.focus_name,
             full_piece_rows=full_piece_rows,
+            formatted_focus_names=formatted_focus_names,
             focus_rows=focus_rows,
         )
 

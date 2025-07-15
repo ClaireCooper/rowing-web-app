@@ -25,7 +25,7 @@ def test_add_full_piece_rows(empty_table: Table):
     table = empty_table
     expected_table = Table(
         filenames=["file1", "file2"],
-        focus_name="5th 500m",
+        focus_names=["5th 500m", "5th 500m"],
         full_piece_rows=[
             TableRow("Distance (m)", ["200", "3000"]),
             TableRow("Duration (s)", ["300", "500.6"]),
@@ -40,7 +40,7 @@ def test_add_focus_rows(empty_table: Table):
     table = empty_table
     expected_table = Table(
         filenames=["file1", "file2"],
-        focus_name="5th 500m",
+        focus_names=["5th 500m", "5th 500m"],
         focus_rows=[
             TableRow("Drive time crew range (s)", ["0.87-0.99", "0.84-0.92"]),
             TableRow("Split (m:ss)", ["2:15.6", "2:10.5"]),
@@ -55,7 +55,7 @@ def test_add_full_piece_and_focus_rows(empty_table: Table):
     table = empty_table
     expected_table = Table(
         filenames=["file1", "file2"],
-        focus_name="5th 500m",
+        focus_names=["5th 500m", "5th 500m"],
         full_piece_rows=[TableRow("Distance (m)", ["200", "3000"])],
         focus_rows=[TableRow("Drive time crew range (s)", ["0.87-0.99", "0.84-0.92"])],
     )
@@ -73,7 +73,7 @@ def test_empty_table_to_tex(empty_table: Table):
         \midrule
 
         \midrule
-        \textbf{5th 500m} \\
+        \textbf{Focus} & \textbf{5th 500m} & \textbf{5th 500m} \\
         \midrule
 
         \bottomrule
@@ -92,7 +92,7 @@ def test_piece_only_table_to_tex(piece_only_table: Table):
         Distance (m) & 200 & 3000 \\
         Duration (s) & 300 & 500.6 \\
         \midrule
-        \textbf{5th 500m} \\
+        \textbf{Focus} & \textbf{5th 500m} & \textbf{5th 500m} \\
         \midrule
 
         \bottomrule
@@ -110,7 +110,7 @@ def test_focus_only_table_to_tex(focus_only_table: Table):
         \midrule
 
         \midrule
-        \textbf{5th 500m} \\
+        \textbf{Focus} & \textbf{5th 500m} & \textbf{5th 500m} \\
         \midrule
         Drive time crew range (s) & 0.87-0.99 & 0.84-0.92 \\
         Split (m:ss) & 2:15.6 & 2:10.5 \\
@@ -129,7 +129,7 @@ def test_piece_and_focus_table_to_tex(piece_and_focus_table: Table):
         \midrule
         Distance (m) & 200 & 3000 \\
         \midrule
-        \textbf{5th 500m} \\
+        \textbf{Focus} & \textbf{5th 500m} & \textbf{5th 500m} \\
         \midrule
         Drive time crew range (s) & 0.87-0.99 & 0.84-0.92 \\
         \bottomrule

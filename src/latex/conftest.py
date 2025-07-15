@@ -2,12 +2,14 @@ from matplotlib.figure import Figure
 import pytest
 
 from ..avg_stroke import AvgStroke
+from ..report_info import ReportInfo
+from .report import Report
 from .table import Table
 
 
 @pytest.fixture
 def empty_table() -> Table:
-    return Table(filenames=["file1", "file2"], focus_name="5th 500m")
+    return Table(filenames=["file1", "file2"], focus_names=["5th 500m", "5th 500m"])
 
 
 @pytest.fixture
@@ -37,3 +39,8 @@ def piece_and_focus_table(empty_table: Table) -> Table:
 @pytest.fixture
 def figure(avg_stroke: AvgStroke) -> Figure:
     return AvgStroke.generate_report_figure([avg_stroke])
+
+
+@pytest.fixture
+def report(report_info: ReportInfo) -> Report:
+    return Report([report_info])
