@@ -3,7 +3,6 @@ from unittest.mock import patch
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import plotly.graph_objects as go
 import pytest
 
 from .avg_stroke import AvgStroke
@@ -118,8 +117,8 @@ def test_generate_no_loop_graph(avg_stroke: AvgStroke):
     fig, ax = plt.subplots(1, 1)
     avg_stroke.generate_graph(ax=ax, x="NormalizedTime", y="Speed", loop=False)
     [line] = ax.get_lines()
-    xdata = line.get_xdata()
-    ydata = line.get_ydata()
+    xdata = np.array(line.get_xdata())
+    ydata = np.array(line.get_ydata())
     np.testing.assert_array_equal(xdata, np.arange(100))
     assert ydata[0] != ydata[-1]
     assert line.get_label() == avg_stroke.filename.split(".")[0]
@@ -129,8 +128,8 @@ def test_generate_loop_graph(avg_stroke: AvgStroke):
     fig, ax = plt.subplots(1, 1)
     avg_stroke.generate_graph(ax=ax, x="StrokeGateAngle", y="Accel", loop=True)
     [line] = ax.get_lines()
-    xdata = line.get_xdata()
-    ydata = line.get_ydata()
+    xdata = np.array(line.get_xdata())
+    ydata = np.array(line.get_ydata())
     assert len(xdata) == 101
     assert len(ydata) == 101
     assert xdata[0] == xdata[-1]
@@ -142,9 +141,9 @@ def test_generate_figure(avg_stroke: AvgStroke):
     generate_graph = avg_stroke.generate_graph
     call_history = []
 
-    def generate_graph_mock(x: str, y: str, *, loop: bool) -> go.Scatter:
+    def generate_graph_mock(ax, x: str, y: str, *, loop: bool) -> None:
         call_history.append(dict(x=x, y=y, loop=loop))
-        return generate_graph(x, y, loop=loop)
+        return generate_graph(ax, x, y, loop=loop)
 
     with patch.object(avg_stroke, "generate_graph", generate_graph_mock):
         fig = AvgStroke.generate_report_figure([avg_stroke])
@@ -154,7 +153,7 @@ def test_generate_figure(avg_stroke: AvgStroke):
     assert dict(x="NormalizedTime", y="Speed", loop=False) in call_history
     assert dict(x="StrokeGateAngle", y="Accel", loop=True) in call_history
     assert dict(x="StrokeGateAngle", y="Speed", loop=True) in call_history
-    assert fig.layout.annotations[0].text == "Gate Angle (deg) vs Acceleration (m/s²)"
-    assert fig.layout.annotations[1].text == "Normalized Time (%) vs Acceleration (m/s²)"
-    assert fig.layout.annotations[2].text == "Gate Angle (deg) vs Speed (m/s)"
-    assert fig.layout.annotations[3].text == "Normalized Time (%) vs Speed (m/s)"
+    assert fig.axes[0].get_title() == "Gate Angle (deg) vs Acceleration (m/s²)"
+    assert fig.axes[1].get_title() == "Normalized Time (%) vs Acceleration (m/s²)"
+    assert fig.axes[2].get_title() == "Gate Angle (deg) vs Speed (m/s)"
+    assert fig.axes[3].get_title() == "Normalized Time (%) vs Speed (m/s)"

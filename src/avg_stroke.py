@@ -3,12 +3,11 @@ from dataclasses import dataclass
 import os.path
 from typing import Self
 
-import matplotlib
+from matplotlib import pyplot as plt
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 import numpy as np
 import pandas as pd
-import plotly.express as px
-import plotly.graph_objects as go
-from plotly.subplots import make_subplots
 from strictly_typed_pandas import DataSet
 
 
@@ -113,7 +112,7 @@ class AvgStroke:
             column = self.df[column_name]
         return column.values  # type: ignore
 
-    def generate_graph(self, ax: matplotlib.axes.Axes, x: str, y: str, *, loop: bool) -> None:
+    def generate_graph(self, ax: Axes, x: str, y: str, *, loop: bool) -> None:
         """Plot line on `ax` showing data in `df` column `x` vs column `y`.
         `loop` is a flag that when set, connects the first and last points."""
         xs = self.get_column_values(x)
@@ -125,18 +124,18 @@ class AvgStroke:
         ax.plot(xs, ys, label=name)
 
     @classmethod
-    def generate_report_figure(cls, avg_strokes: list[Self]) -> go.Figure:
+    def generate_report_figure(cls, avg_strokes: list[Self]) -> Figure:
         """Generate 2x2 grid of graphs for report.
         The graphs display gate angle and normalized time against speed and acceleration."""
 
-        x_axes_and_loop_and_padding = [
-            ("StrokeGateAngle", True, 5.0),
-            ("NormalizedTime", False, 0.0),
+        x_axes_and_loop = [
+            ("StrokeGateAngle", True),
+            ("NormalizedTime", False),
         ]
 
         y_axes = ["Accel", "Speed"]
         num_rows = len(y_axes)
-        num_cols = len(x_axes_and_loop_and_padding)
+        num_cols = len(x_axes_and_loop)
 
         title_mapping = {
             "StrokeGateAngle": "Gate Angle (deg)",
@@ -144,60 +143,34 @@ class AvgStroke:
             "Speed": "Speed (m/s)",
             "Accel": "Acceleration (m/s²)",
         }
-        fig = make_subplots(
-            rows=num_rows,
-            cols=num_cols,
-            shared_xaxes=True,
-            shared_yaxes=True,
-            subplot_titles=[
-                f"{title_mapping[x_axis]} vs {title_mapping[y_axis]}"
-                for y_axis in y_axes
-                for x_axis, *_ in x_axes_and_loop_and_padding
-            ],
-            specs=[[{}] * num_cols] * num_rows,
-            horizontal_spacing=0.05,
-            vertical_spacing=0.1,
+        fig, axs = plt.subplots(
+            nrows=num_rows,
+            ncols=num_cols,
+            sharex="col",
+            sharey="row",
         )
 
-        subplot_titles = []
-        for row, y_axis in enumerate(y_axes, 1):
-            for col, (x_axis, loop, padding) in enumerate(x_axes_and_loop_and_padding, 1):
-                subplot_titles.append(f"{x_axis} vs {y_axis}")
-                for avg_stroke, color in zip(avg_strokes, px.colors.qualitative.Plotly):
-                    trace = avg_stroke.generate_graph(x=x_axis, y=y_axis, loop=loop)
-                    if not (row == 1 and col == 1):
-                        trace.update(showlegend=False)
-                    trace.update(marker=dict(color=color))
-                    fig.add_trace(trace, row=row, col=col)
-                    hidden_trace = go.Scatter(
-                        x=[trace.x.min() - padding, trace.x.max() + padding],
-                        y=[trace.y.min(), trace.y.max()],
-                        mode="none",
-                        showlegend=False,
-                    )
-                    fig.add_trace(hidden_trace, row=row, col=col)
+        for row, y_axis in enumerate(y_axes):
+            for col, (x_axis, loop) in enumerate(x_axes_and_loop):
+                ax = axs[row, col]
+                ax.set_title(f"{title_mapping[x_axis]} vs {title_mapping[y_axis]}")
+                for avg_stroke in avg_strokes:
+                    avg_stroke.generate_graph(ax=ax, x=x_axis, y=y_axis, loop=loop)
 
-        fig.update_layout(
-            paper_bgcolor="white",
-            plot_bgcolor="white",
-            legend=dict(
-                orientation="h",
-                yanchor="bottom",
-                y=-0.08,
-                xanchor="auto",
-                x=0.5,
-            ),
-        )
-        for axis in fig.layout:
-            if axis.startswith("xaxis") or axis.startswith("yaxis"):
-                fig.layout[axis].showticklabels = True
-                fig.layout[axis].showline = True
-                fig.layout[axis].linecolor = "black"
-                fig.layout[axis].linewidth = 1
-                fig.layout[axis].showgrid = True
-                fig.layout[axis].gridcolor = "lightgray"
-                fig.layout[axis].mirror = True
-                fig.layout[axis].zeroline = False
-                fig.layout[axis].automargin = True
+                ax.set_facecolor("white")
+
+                for spine in ax.spines.values():
+                    spine.set_visible(True)
+                    spine.set_color("black")
+                    spine.set_linewidth(1)
+
+                ax.grid(True, color="lightgray")
+
+        [[ax, *_], *_] = axs
+        handles, labels = ax.get_legend_handles_labels()
+        fig.legend(handles, labels, loc="lower center", ncol=len(avg_strokes))
+
+        fig.tight_layout()
+        fig.patch.set_facecolor("white")
 
         return fig
