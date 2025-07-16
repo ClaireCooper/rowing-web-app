@@ -70,7 +70,9 @@ def test_to_tex(report: Report):
         \usepackage[margin=1cm]{geometry}
         \usepackage{booktabs}
         \usepackage{graphicx}
-        \renewcommand{\familydefault}{\sfdefault}
+        \usepackage{DejaVuSans}
+        \renewcommand*\familydefault{\sfdefault}
+        \usepackage[T1]{fontenc}
 
         \begin{document}
         \pagestyle{empty}

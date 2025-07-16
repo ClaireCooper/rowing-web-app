@@ -24,8 +24,9 @@ class Report:
         \usepackage[margin=1cm]{{geometry}}
         \usepackage{{booktabs}}
         \usepackage{{graphicx}}
-        \usepackage{{helvet}}
-        \renewcommand{{\familydefault}}{{\sfdefault}}
+        \usepackage{{DejaVuSans}}
+        \renewcommand*\familydefault{{\sfdefault}}
+        \usepackage[T1]{{fontenc}}
 
         \begin{{document}}
         \pagestyle{{empty}}

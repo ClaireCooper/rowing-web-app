@@ -11,6 +11,8 @@ import numpy as np
 import pandas as pd
 from strictly_typed_pandas import DataSet
 
+plt.rcParams["axes.unicode_minus"] = False
+
 
 class AvgStrokeSchema:
     StrokeGateAngle: float
