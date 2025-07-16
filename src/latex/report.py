@@ -24,6 +24,7 @@ class Report:
         \usepackage[margin=1cm]{{geometry}}
         \usepackage{{booktabs}}
         \usepackage{{graphicx}}
+        \usepackage{{helvet}}
         \renewcommand{{\familydefault}}{{\sfdefault}}
 
         \begin{{document}}
