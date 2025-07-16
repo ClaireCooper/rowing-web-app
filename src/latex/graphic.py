@@ -22,7 +22,7 @@ class Graphic:
     def to_tex(self) -> Latex:
         """Create a LaTeX string for including the figure as a pdf."""
         _, filepath = tempfile.mkstemp(suffix=".pdf")
-        self.figure.savefig(filepath)
+        self.figure.savefig(filepath, bbox_inches="tight")
         return self.TEMPLATE.format(filepath=filepath)
 
     @classmethod

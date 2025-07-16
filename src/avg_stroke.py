@@ -173,9 +173,11 @@ class AvgStroke:
 
         [[ax, *_], *_] = axs
         handles, labels = ax.get_legend_handles_labels()
-        fig.legend(handles, labels, loc="lower center", ncol=len(avg_strokes))
 
-        fig.tight_layout()
         fig.patch.set_facecolor("white")
+        fig.legend(
+            handles, labels, loc="lower center", ncol=len(avg_strokes), bbox_to_anchor=(0.5, -0.05)
+        )
+        fig.tight_layout()
 
         return fig
