@@ -70,6 +70,7 @@ def test_to_tex(report: Report):
         \usepackage[margin=1cm]{geometry}
         \usepackage{booktabs}
         \usepackage{graphicx}
+        \renewcommand{\familydefault}{\sfdefault}
 
         \begin{document}
         \pagestyle{empty}
