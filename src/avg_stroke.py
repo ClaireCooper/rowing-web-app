@@ -122,14 +122,18 @@ class AvgStroke:
             column = self.df[column_name]
         return column.values  # type: ignore
 
-    def generate_graph(self, ax: Axes, x: str, y: str, *, loop: bool) -> None:
+    def generate_graph(self, ax: Axes, x: str, y: str, *, wrap: bool) -> None:
         """Plot line on `ax` showing data in `df` column `x` vs column `y`.
-        `loop` is a flag that when set, connects the first and last points."""
+        `wrap` is a flag that when set, connects the first and last points
+        otherwise, an additional point is added on the end."""
         xs = self.get_column_values(x)
         ys = self.get_column_values(y)
-        if loop:
-            xs = np.concat([xs, [xs[0]]])
-            ys = np.concat([ys, [ys[0]]])
+        if wrap:
+            extra_x = xs[0]
+        else:
+            extra_x = xs[-1] + 1
+        xs = np.concat([xs, [extra_x]])
+        ys = np.concat([ys, [ys[0]]])
         ax.plot(xs, ys, label=self.name)
 
     @classmethod
@@ -137,14 +141,14 @@ class AvgStroke:
         """Generate 2x2 grid of graphs for report.
         The graphs display gate angle and normalized time against speed and acceleration."""
 
-        x_axes_and_loop = [
+        x_axes_and_wrap = [
             ("StrokeGateAngle", True),
             ("NormalizedTime", False),
         ]
 
         y_axes = ["Accel", "Speed"]
         num_rows = len(y_axes)
-        num_cols = len(x_axes_and_loop)
+        num_cols = len(x_axes_and_wrap)
 
         title_mapping = {
             "StrokeGateAngle": "Gate Angle (deg)",
@@ -160,14 +164,14 @@ class AvgStroke:
         )
 
         for row, y_axis in enumerate(y_axes):
-            for col, (x_axis, loop) in enumerate(x_axes_and_loop):
+            for col, (x_axis, wrap) in enumerate(x_axes_and_wrap):
                 ax = axs[row, col]
                 if row == num_rows - 1:
                     ax.set_xlabel(title_mapping[x_axis], fontsize=FONT_SIZE)
                 if col == 0:
                     ax.set_ylabel(title_mapping[y_axis], fontsize=FONT_SIZE)
                 for avg_stroke in avg_strokes:
-                    avg_stroke.generate_graph(ax=ax, x=x_axis, y=y_axis, loop=loop)
+                    avg_stroke.generate_graph(ax=ax, x=x_axis, y=y_axis, wrap=wrap)
 
                 ax.set_facecolor("white")
 

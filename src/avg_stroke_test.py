@@ -115,18 +115,18 @@ def test_get_index_column_values(avg_stroke: AvgStroke):
 
 def test_generate_no_loop_graph(avg_stroke: AvgStroke):
     fig, ax = plt.subplots(1, 1)
-    avg_stroke.generate_graph(ax=ax, x="NormalizedTime", y="Speed", loop=False)
+    avg_stroke.generate_graph(ax=ax, x="NormalizedTime", y="Speed", wrap=False)
     [line] = ax.get_lines()
     xdata = np.array(line.get_xdata())
     ydata = np.array(line.get_ydata())
-    np.testing.assert_array_equal(xdata, np.arange(100))
-    assert ydata[0] != ydata[-1]
+    np.testing.assert_array_equal(xdata, np.arange(101))
+    assert ydata[0] == ydata[-1]
     assert line.get_label() == avg_stroke.basename.split(".")[0]
 
 
 def test_generate_loop_graph(avg_stroke: AvgStroke):
     fig, ax = plt.subplots(1, 1)
-    avg_stroke.generate_graph(ax=ax, x="StrokeGateAngle", y="Accel", loop=True)
+    avg_stroke.generate_graph(ax=ax, x="StrokeGateAngle", y="Accel", wrap=True)
     [line] = ax.get_lines()
     xdata = np.array(line.get_xdata())
     ydata = np.array(line.get_ydata())
@@ -141,18 +141,18 @@ def test_generate_figure(avg_stroke: AvgStroke):
     generate_graph = avg_stroke.generate_graph
     call_history = []
 
-    def generate_graph_mock(ax, x: str, y: str, *, loop: bool) -> None:
-        call_history.append(dict(x=x, y=y, loop=loop))
-        return generate_graph(ax, x, y, loop=loop)
+    def generate_graph_mock(ax, x: str, y: str, *, wrap: bool) -> None:
+        call_history.append(dict(x=x, y=y, wrap=wrap))
+        return generate_graph(ax, x, y, wrap=wrap)
 
     with patch.object(avg_stroke, "generate_graph", generate_graph_mock):
         fig = AvgStroke.generate_report_figure([avg_stroke])
 
     assert len(call_history) == 4
-    assert dict(x="NormalizedTime", y="Accel", loop=False) in call_history
-    assert dict(x="NormalizedTime", y="Speed", loop=False) in call_history
-    assert dict(x="StrokeGateAngle", y="Accel", loop=True) in call_history
-    assert dict(x="StrokeGateAngle", y="Speed", loop=True) in call_history
+    assert dict(x="NormalizedTime", y="Accel", wrap=False) in call_history
+    assert dict(x="NormalizedTime", y="Speed", wrap=False) in call_history
+    assert dict(x="StrokeGateAngle", y="Accel", wrap=True) in call_history
+    assert dict(x="StrokeGateAngle", y="Speed", wrap=True) in call_history
     assert fig.axes[0].get_xlabel() == ""
     assert fig.axes[0].get_ylabel() == "Acceleration (m/s²)"
     assert fig.axes[1].get_xlabel() == ""
