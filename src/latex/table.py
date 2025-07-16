@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 import textwrap
 from typing import ClassVar
 
-from src.latex.utils import Latex, LatexTemplate, bold, bold_list
+from .utils import Latex, LatexTemplate, bold, bold_list
 
 
 @dataclass
