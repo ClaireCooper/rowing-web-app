@@ -269,6 +269,7 @@ class GateData:
         """Update the `NormalizedTime` column to be in range [0, 100]."""
         if "NormalizedTime" in df.columns:
             df.loc[df.NormalizedTime < 0, "NormalizedTime"] += 100
+            df = df.dropna(subset="NormalizedTime")
         return df
 
     @classmethod
