@@ -28,4 +28,10 @@ def escape_special_characters(text: str) -> LaTeX:
 
 
 def bold(text: LaTeX) -> LaTeX:
+    """Make LaTeX bold."""
     return rf"\textbf{{{text}}}"
+
+
+def bold_list(values: list[LaTeX]) -> list[LaTeX]:
+    """Make each item in list of LaTeX bold."""
+    return [bold(value) for value in values]
