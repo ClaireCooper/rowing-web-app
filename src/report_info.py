@@ -38,3 +38,7 @@ class ReportInfo:
         PieceStats.assert_equal(expected.focus_stats, actual.focus_stats)
         AvgStroke.assert_equal(expected.focus_stroke, actual.focus_stroke)
         np.testing.assert_allclose(actual.focus_distance_range, expected.focus_distance_range)
+
+    @property
+    def name(self) -> str:
+        return self.focus_stroke.name

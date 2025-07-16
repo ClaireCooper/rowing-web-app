@@ -382,7 +382,7 @@ class GateData:
         return AvgStroke(
             avg_stroke_df,  # type: ignore
             duration=piece_duration / num_strokes,
-            filename=self.filename,
+            basename=self.filename,
         )
 
     @classmethod

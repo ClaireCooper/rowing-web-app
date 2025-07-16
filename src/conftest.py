@@ -54,7 +54,7 @@ def avg_stroke(test_folder: str, test_path: str) -> AvgStroke:
     df: DataSet[AvgStrokeSchema] = pd.read_csv(
         os.path.join(test_folder, "avg_stroke.csv"), index_col="NormalizedTime"
     )  # type: ignore
-    return AvgStroke(df, duration=1.7, filename=os.path.basename(test_path))
+    return AvgStroke(df, duration=1.7, basename=os.path.basename(test_path))
 
 
 @pytest.fixture
@@ -70,5 +70,5 @@ def report_info(
         focus_stroke=avg_stroke,
         focus_distance_range=(2.42, 61.80),
     )
-    report_info.focus_stroke.filename = os.path.basename(extended_test_path)
+    report_info.focus_stroke.basename = os.path.basename(extended_test_path)
     return report_info

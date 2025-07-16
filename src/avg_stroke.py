@@ -22,13 +22,18 @@ class AvgStroke:
     df: DataSet[AvgStrokeSchema]
     _: dataclasses.KW_ONLY
     duration: float
-    filename: str
+    basename: str
 
     @classmethod
     def assert_equal(cls, expected: Self, actual: Self) -> None:
         pd.testing.assert_frame_equal(expected.df, actual.df)
         assert np.isclose(expected.duration, actual.duration, atol=0.01)
-        assert expected.filename == actual.filename
+        assert expected.basename == actual.basename
+
+    @property
+    def name(self) -> str:
+        name, _ = os.path.splitext(self.basename)
+        return name
 
     @property
     def min_speed(self) -> float:
@@ -120,8 +125,7 @@ class AvgStroke:
         if loop:
             xs = np.concat([xs, [xs[0]]])
             ys = np.concat([ys, [ys[0]]])
-        name, _ = os.path.splitext(self.filename)
-        ax.plot(xs, ys, label=name)
+        ax.plot(xs, ys, label=self.name)
 
     @classmethod
     def generate_report_figure(cls, avg_strokes: list[Self]) -> Figure:
