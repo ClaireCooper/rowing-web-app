@@ -8,14 +8,18 @@ from matplotlib.figure import Figure
 import matplotlib.testing
 import matplotlib.testing.compare
 
+from .utils import Latex, LatexTemplate
+
 
 @dataclass
 class Graphic:
     figure: Figure
 
-    TEMPLATE: ClassVar[str] = r"\includegraphics[width=\textwidth,height=15cm]{{{filepath}}}"
+    TEMPLATE: ClassVar[LatexTemplate] = (
+        r"\includegraphics[width=\textwidth,height=15cm]{{{filepath}}}"
+    )
 
-    def to_tex(self) -> str:
+    def to_tex(self) -> Latex:
         """Create a LaTeX string for including the figure as a pdf."""
         _, filepath = tempfile.mkstemp(suffix=".pdf")
         self.figure.savefig(filepath)

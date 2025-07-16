@@ -1,6 +1,6 @@
 import pytest
 
-from .utils import LaTeX, bold, bold_list, escape_special_characters
+from .utils import Latex, bold, bold_list, escape_special_characters
 
 
 @pytest.mark.parametrize(
@@ -13,7 +13,7 @@ from .utils import LaTeX, bold, bold_list, escape_special_characters
         ),
     ],
 )
-def test_escape_special_characters(text: str, escaped: LaTeX):
+def test_escape_special_characters(text: str, escaped: Latex):
     assert escaped == escape_special_characters(text)
 
 
@@ -26,7 +26,7 @@ def test_escape_special_characters(text: str, escaped: LaTeX):
         (r"hello\_world", r"\textbf{hello\_world}"),
     ],
 )
-def test_bold(text: LaTeX, expected: LaTeX):
+def test_bold(text: Latex, expected: Latex):
     assert bold(text) == expected
 
 
@@ -38,5 +38,5 @@ def test_bold(text: LaTeX, expected: LaTeX):
         (["a", r"hello\_world"], [r"\textbf{a}", r"\textbf{hello\_world}"]),
     ],
 )
-def test_bold_list(values: list[LaTeX], expected: list[LaTeX]):
+def test_bold_list(values: list[Latex], expected: list[Latex]):
     assert bold_list(values) == expected

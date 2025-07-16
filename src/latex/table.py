@@ -3,27 +3,27 @@ from dataclasses import dataclass, field
 import textwrap
 from typing import ClassVar
 
-from src.latex.utils import bold, bold_list
+from src.latex.utils import Latex, LatexTemplate, bold, bold_list
 
 
 @dataclass
 class TableRow:
-    name: str
-    values: list[str]
+    name: Latex
+    values: list[Latex]
 
-    def to_tex(self) -> str:
+    def to_tex(self) -> Latex:
         return " & ".join([self.name] + self.values) + r" \\"
 
 
 @dataclass
 class Table:
-    names: list[str]
-    focus_names: list[str]
+    names: list[Latex]
+    focus_names: list[Latex]
     _: dataclasses.KW_ONLY
     full_piece_rows: list[TableRow] = field(default_factory=list)
     focus_rows: list[TableRow] = field(default_factory=list)
 
-    TEMPLATE: ClassVar[str] = textwrap.dedent(r"""
+    TEMPLATE: ClassVar[LatexTemplate] = textwrap.dedent(r"""
         \begin{{tabular}}{{@{{}} r c c @{{}}}}
         \toprule
         {names_row}
@@ -37,7 +37,7 @@ class Table:
         \end{{tabular}}
     """)
 
-    def to_tex(self) -> str:
+    def to_tex(self) -> Latex:
         """Create a LaTeX string for the table."""
         names_row = TableRow(bold("Full piece"), bold_list(self.names)).to_tex()
         full_piece_rows = "\n".join(row.to_tex() for row in self.full_piece_rows)
@@ -50,10 +50,10 @@ class Table:
             focus_rows=focus_rows,
         ).strip()
 
-    def add_full_piece_row(self, row_name: str, values: list[str]) -> None:
+    def add_full_piece_row(self, row_name: Latex, values: list[Latex]) -> None:
         """Add a row to the full piece section of the table."""
         self.full_piece_rows.append(TableRow(row_name, values))
 
-    def add_focus_row(self, row_name: str, values: list[str]) -> None:
+    def add_focus_row(self, row_name: Latex, values: list[Latex]) -> None:
         """Add a row to the focus section of the table."""
         self.focus_rows.append(TableRow(row_name, values))

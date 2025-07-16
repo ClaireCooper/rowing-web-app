@@ -1,10 +1,11 @@
 import re
 from typing import TypeAlias
 
-LaTeX: TypeAlias = str
+Latex: TypeAlias = str
+LatexTemplate: TypeAlias = str
 
 
-def escape_special_characters(text: str) -> LaTeX:
+def escape_special_characters(text: str) -> Latex:
     """Escape special LaTeX characters in `text`.
     Copied from https://stackoverflow.com/a/25875504"""
     conv = {
@@ -27,11 +28,11 @@ def escape_special_characters(text: str) -> LaTeX:
     return regex.sub(lambda match: conv[match.group()], text)
 
 
-def bold(text: LaTeX) -> LaTeX:
+def bold(text: Latex) -> Latex:
     """Make LaTeX bold."""
     return rf"\textbf{{{text}}}"
 
 
-def bold_list(values: list[LaTeX]) -> list[LaTeX]:
+def bold_list(values: list[Latex]) -> list[Latex]:
     """Make each item in list of LaTeX bold."""
     return [bold(value) for value in values]
