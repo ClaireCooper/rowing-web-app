@@ -1,3 +1,6 @@
+from matplotlib.figure import Figure
+
+from .graphic import Graphic
 from .report import Report
 from .table import Table, TableRow
 
@@ -43,3 +46,10 @@ def test_generate_table(report: Report):
     )
 
     assert expected_table == table
+
+
+def test_generate_graphic(report: Report, figure: Figure):
+    graphic = report.generate_graphic()
+    expected_graphic = Graphic(figure)
+
+    Graphic.assert_equal(expected_graphic, graphic)

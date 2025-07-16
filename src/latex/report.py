@@ -4,6 +4,7 @@ from typing import Callable
 from ..avg_stroke import AvgStroke
 from ..piece_stats import PieceStats
 from ..report_info import ReportInfo
+from .graphic import Graphic
 from .table import Table
 
 
@@ -110,4 +111,12 @@ class Report:
         """Add stroke stat to focus section of `table`."""
         table.add_focus_row(
             stat_name, [display_stat(report_info.focus_stroke) for report_info in self.report_infos]
+        )
+
+    def generate_graphic(self) -> Graphic:
+        """Generate a `Graphic` of average strokes to include in report."""
+        return Graphic(
+            AvgStroke.generate_report_figure(
+                [report_info.focus_stroke for report_info in self.report_infos]
+            )
         )

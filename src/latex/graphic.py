@@ -1,8 +1,12 @@
 from dataclasses import dataclass
+import os
 import tempfile
-from typing import ClassVar
+from typing import ClassVar, Self
 
+import matplotlib
 from matplotlib.figure import Figure
+import matplotlib.testing
+import matplotlib.testing.compare
 
 
 @dataclass
@@ -16,3 +20,18 @@ class Graphic:
         _, filepath = tempfile.mkstemp(suffix=".pdf")
         self.figure.savefig(filepath)
         return self.TEMPLATE.format(filepath=filepath)
+
+    @classmethod
+    def assert_equal(cls, expected: Self, actual: Self) -> None:
+        _, expected_filename = tempfile.mkstemp(suffix=".pdf")
+        _, actual_filename = tempfile.mkstemp(suffix=".pdf")
+        expected.figure.savefig(expected_filename)
+        actual.figure.savefig(actual_filename)
+
+        comparison = matplotlib.testing.compare.compare_images(
+            expected_filename, actual_filename, 0.0
+        )
+        assert comparison is None, comparison
+
+        os.remove(expected_filename)
+        os.remove(actual_filename)
