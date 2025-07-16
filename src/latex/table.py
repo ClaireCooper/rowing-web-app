@@ -3,6 +3,8 @@ from dataclasses import dataclass, field
 import textwrap
 from typing import ClassVar
 
+from src.latex.utils import bold, bold_list
+
 
 @dataclass
 class TableRow:
@@ -24,11 +26,11 @@ class Table:
     TEMPLATE: ClassVar[str] = textwrap.dedent(r"""
         \begin{{tabular}}{{@{{}} r c c @{{}}}}
         \toprule
-        \textbf{{Full piece}} & {formatted_names} \\
+        {names_row}
         \midrule
         {full_piece_rows}
         \midrule
-        \textbf{{Focus}} & {formatted_focus_names} \\
+        {focus_names_row}
         \midrule
         {focus_rows}
         \bottomrule
@@ -37,16 +39,14 @@ class Table:
 
     def to_tex(self) -> str:
         """Create a LaTeX string for the table."""
-        formatted_names = " & ".join([rf"\textbf{{{name}}}" for name in self.names])
+        names_row = TableRow(bold("Full piece"), bold_list(self.names)).to_tex()
         full_piece_rows = "\n".join(row.to_tex() for row in self.full_piece_rows)
         focus_rows = "\n".join(row.to_tex() for row in self.focus_rows)
-        formatted_focus_names = " & ".join(
-            [rf"\textbf{{{focus_name}}}" for focus_name in self.focus_names]
-        )
+        focus_names_row = TableRow(bold("Focus"), bold_list(self.focus_names)).to_tex()
         return self.TEMPLATE.format(
-            formatted_names=formatted_names,
+            names_row=names_row,
             full_piece_rows=full_piece_rows,
-            formatted_focus_names=formatted_focus_names,
+            focus_names_row=focus_names_row,
             focus_rows=focus_rows,
         ).strip()
 
