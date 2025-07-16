@@ -22,7 +22,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt update -y
-          sudo apt install -y texlive-latex-base texlive-latex-extra texlive-latex-recommended
+          sudo apt install -y texlive-latex-base texlive-latex-extra texlive-latex-recommended texlive-fonts-extra
 
       - name: Set up Python
         uses: actions/setup-python@v5
