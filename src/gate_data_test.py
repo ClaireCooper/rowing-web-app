@@ -286,6 +286,40 @@ def test_renormalize_time_with_missing_column():
     pd.testing.assert_frame_equal(expected_df, renormalized_df)
 
 
+def test_renormalize_time_with_missing_values():
+    df = pd.DataFrame(
+        columns=["RegularTime", "NormalizedTime"],
+        data=[
+            [0.0, -50.0],
+            [10.0, -30.0],
+            [20.0, -5.0],
+            [30.0, 25.0],
+            [40.0, 45.0],
+            [50.0, -49.8],
+            [60.0, 0.0],
+            [70.0, np.nan],
+            [71.0, np.nan],
+            [80.4, np.nan],
+        ],
+    )
+
+    renormalized_df = GateData.renormalize_time(df)
+    expected_df = pd.DataFrame(
+        columns=["RegularTime", "NormalizedTime"],
+        data=[
+            [0.0, 50.0],
+            [10.0, 70.0],
+            [20.0, 95.0],
+            [30.0, 25.0],
+            [40.0, 45.0],
+            [50.0, 50.2],
+            [60.0, 0.0],
+        ],
+    )
+
+    pd.testing.assert_frame_equal(expected_df, renormalized_df)
+
+
 def test_zero_distance():
     df = pd.DataFrame(
         columns=["Distance", "Speed"],
