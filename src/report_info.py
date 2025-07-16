@@ -5,6 +5,7 @@ import numpy as np
 
 from .avg_stroke import AvgStroke
 from .gate_data import GateData
+from .piece_input import PieceInput
 from .piece_stats import PieceStats
 
 
@@ -16,11 +17,11 @@ class ReportInfo:
     focus_distance_range: tuple[float, float]
 
     @classmethod
-    def load_xlsx(cls, filename: str, *, start_distance: float, end_distance: float) -> Self:
+    def load_xlsx(cls, piece_input: PieceInput) -> Self:
         """Generate `ReportInfo` from Excel spreadsheet, generating stats and averaging strokes."""
-        gate_data = GateData.load_xlsx(filename)
+        gate_data = GateData.load_xlsx(piece_input.filename)
         focus_gate_data = gate_data.trim_to_distance(
-            start_distance=start_distance, end_distance=end_distance
+            start_distance=piece_input.start_distance, end_distance=piece_input.end_distance
         )
         full_piece_stats = gate_data.to_piece_stats()
         focus_stats = focus_gate_data.to_piece_stats()
@@ -29,7 +30,7 @@ class ReportInfo:
             full_piece_stats=full_piece_stats,
             focus_stats=focus_stats,
             focus_stroke=focus_stroke,
-            focus_distance_range=(start_distance, end_distance),
+            focus_distance_range=(piece_input.start_distance, piece_input.end_distance),
         )
 
     @classmethod
