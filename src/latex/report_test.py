@@ -15,7 +15,7 @@ def test_focus_names(report: Report):
 
 
 def test_names(report: Report):
-    expected_names = ["test_extended"]
+    expected_names = [r"test\_extended"]
     assert expected_names == report.names
 
 
@@ -23,7 +23,7 @@ def test_generate_table(report: Report):
     table = report.generate_table()
 
     expected_table = Table(
-        names=["test_extended"],
+        names=[r"test\_extended"],
         focus_names=["2m--62m"],
         full_piece_rows=[
             TableRow(r"Distance (m)", ["64"]),
@@ -78,7 +78,7 @@ def test_to_tex(report: Report):
         \centering
         \begin{tabular}{@{} r c c @{}}
         \toprule
-        \textbf{Full piece} & \textbf{test_extended} \\
+        \textbf{Full piece} & \textbf{test\_extended} \\
         \midrule
         Distance (m) & 64 \\
         Stroke rate (str/min) & 35.4 \\

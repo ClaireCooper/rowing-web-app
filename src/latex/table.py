@@ -3,57 +3,57 @@ from dataclasses import dataclass, field
 import textwrap
 from typing import ClassVar
 
+from src.latex.utils import Latex, LatexTemplate, bold, bold_list
+
 
 @dataclass
 class TableRow:
-    name: str
-    values: list[str]
+    name: Latex
+    values: list[Latex]
 
-    def to_tex(self) -> str:
+    def to_tex(self) -> Latex:
         return " & ".join([self.name] + self.values) + r" \\"
 
 
 @dataclass
 class Table:
-    names: list[str]
-    focus_names: list[str]
+    names: list[Latex]
+    focus_names: list[Latex]
     _: dataclasses.KW_ONLY
     full_piece_rows: list[TableRow] = field(default_factory=list)
     focus_rows: list[TableRow] = field(default_factory=list)
 
-    TEMPLATE: ClassVar[str] = textwrap.dedent(r"""
+    TEMPLATE: ClassVar[LatexTemplate] = textwrap.dedent(r"""
         \begin{{tabular}}{{@{{}} r c c @{{}}}}
         \toprule
-        \textbf{{Full piece}} & {formatted_names} \\
+        {names_row}
         \midrule
         {full_piece_rows}
         \midrule
-        \textbf{{Focus}} & {formatted_focus_names} \\
+        {focus_names_row}
         \midrule
         {focus_rows}
         \bottomrule
         \end{{tabular}}
     """)
 
-    def to_tex(self) -> str:
+    def to_tex(self) -> Latex:
         """Create a LaTeX string for the table."""
-        formatted_names = " & ".join([rf"\textbf{{{name}}}" for name in self.names])
+        names_row = TableRow(bold("Full piece"), bold_list(self.names)).to_tex()
         full_piece_rows = "\n".join(row.to_tex() for row in self.full_piece_rows)
         focus_rows = "\n".join(row.to_tex() for row in self.focus_rows)
-        formatted_focus_names = " & ".join(
-            [rf"\textbf{{{focus_name}}}" for focus_name in self.focus_names]
-        )
+        focus_names_row = TableRow(bold("Focus"), bold_list(self.focus_names)).to_tex()
         return self.TEMPLATE.format(
-            formatted_names=formatted_names,
+            names_row=names_row,
             full_piece_rows=full_piece_rows,
-            formatted_focus_names=formatted_focus_names,
+            focus_names_row=focus_names_row,
             focus_rows=focus_rows,
         ).strip()
 
-    def add_full_piece_row(self, row_name: str, values: list[str]) -> None:
+    def add_full_piece_row(self, row_name: Latex, values: list[Latex]) -> None:
         """Add a row to the full piece section of the table."""
         self.full_piece_rows.append(TableRow(row_name, values))
 
-    def add_focus_row(self, row_name: str, values: list[str]) -> None:
+    def add_focus_row(self, row_name: Latex, values: list[Latex]) -> None:
         """Add a row to the focus section of the table."""
         self.focus_rows.append(TableRow(row_name, values))

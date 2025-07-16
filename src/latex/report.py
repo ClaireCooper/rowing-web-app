@@ -8,13 +8,14 @@ from ..piece_stats import PieceStats
 from ..report_info import ReportInfo
 from .graphic import Graphic
 from .table import Table
+from .utils import Latex, LatexTemplate, escape_special_characters
 
 
 @dataclass
 class Report:
     report_infos: list[ReportInfo]
 
-    TEMPLATE: ClassVar[str] = textwrap.dedent(r"""
+    TEMPLATE: ClassVar[LatexTemplate] = textwrap.dedent(r"""
         \documentclass[11pt,a4paper]{{article}}
         \usepackage[margin=1cm]{{geometry}}
         \usepackage{{booktabs}}
@@ -33,7 +34,7 @@ class Report:
     """)
 
     @property
-    def focus_names(self) -> list[str]:
+    def focus_names(self) -> list[Latex]:
         """Focus section names to include in table subheading."""
         focus_name_template = r"{0:.0f}m--{1:.0f}m"
         return [
@@ -42,9 +43,9 @@ class Report:
         ]
 
     @property
-    def names(self) -> list[str]:
+    def names(self) -> list[Latex]:
         """Filenames to include in table heading."""
-        return [report_info.name for report_info in self.report_infos]
+        return [escape_special_characters(report_info.name) for report_info in self.report_infos]
 
     def generate_table(self) -> Table:
         """Generate a `Table` of stats for the report."""
@@ -104,7 +105,7 @@ class Report:
         return table
 
     def add_full_piece_stat(
-        self, table: Table, stat_name: str, display_stat: Callable[[PieceStats], str]
+        self, table: Table, stat_name: Latex, display_stat: Callable[[PieceStats], Latex]
     ) -> None:
         """Add summary stat to full piece section of `table`."""
         table.add_full_piece_row(
@@ -113,7 +114,7 @@ class Report:
         )
 
     def add_focus_stat(
-        self, table: Table, stat_name: str, display_stat: Callable[[PieceStats], str]
+        self, table: Table, stat_name: Latex, display_stat: Callable[[PieceStats], Latex]
     ) -> None:
         """Add summary stat to focus section of `table`."""
         table.add_focus_row(
@@ -121,14 +122,14 @@ class Report:
         )
 
     def add_shared_stat(
-        self, table: Table, stat_name: str, display_stat: Callable[[PieceStats], str]
+        self, table: Table, stat_name: Latex, display_stat: Callable[[PieceStats], Latex]
     ) -> None:
         """Add summary stat to full piece and focus sections of `table`."""
         self.add_full_piece_stat(table, stat_name, display_stat)
         self.add_focus_stat(table, stat_name, display_stat)
 
     def add_focus_stroke_stat(
-        self, table: Table, stat_name: str, display_stat: Callable[[AvgStroke], str]
+        self, table: Table, stat_name: Latex, display_stat: Callable[[AvgStroke], Latex]
     ) -> None:
         """Add stroke stat to focus section of `table`."""
         table.add_focus_row(
@@ -143,7 +144,7 @@ class Report:
             )
         )
 
-    def to_tex(self) -> str:
+    def to_tex(self) -> Latex:
         """Create a LaTeX string for the report."""
         table_tex = self.generate_table().to_tex()
         graphic_tex = self.generate_graphic().to_tex()
