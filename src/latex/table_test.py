@@ -79,7 +79,7 @@ def test_empty_table_to_tex(empty_table: Table):
         \bottomrule
         \end{tabular}
     """)
-    assert expected.strip() == tex.strip()
+    assert expected.strip() == tex
 
 
 def test_piece_only_table_to_tex(piece_only_table: Table):
@@ -98,7 +98,7 @@ def test_piece_only_table_to_tex(piece_only_table: Table):
         \bottomrule
         \end{tabular}
     """)
-    assert expected == tex
+    assert expected.strip() == tex
 
 
 def test_focus_only_table_to_tex(focus_only_table: Table):
@@ -117,7 +117,7 @@ def test_focus_only_table_to_tex(focus_only_table: Table):
         \bottomrule
         \end{tabular}
     """)
-    assert expected == tex
+    assert expected.strip() == tex
 
 
 def test_piece_and_focus_table_to_tex(piece_and_focus_table: Table):
@@ -135,4 +135,4 @@ def test_piece_and_focus_table_to_tex(piece_and_focus_table: Table):
         \bottomrule
         \end{tabular}
     """)
-    assert expected == tex
+    assert expected.strip() == tex

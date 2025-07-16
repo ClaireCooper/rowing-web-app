@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from typing import Callable
+import textwrap
+from typing import Callable, ClassVar
 
 from ..avg_stroke import AvgStroke
 from ..piece_stats import PieceStats
@@ -12,9 +13,27 @@ from .table import Table
 class Report:
     report_infos: list[ReportInfo]
 
+    TEMPLATE: ClassVar[str] = textwrap.dedent(r"""
+        \documentclass[11pt,a4paper]{{article}}
+        \usepackage[margin=1cm]{{geometry}}
+        \usepackage{{booktabs}}
+        \usepackage{{graphicx}}
+
+        \begin{{document}}
+        \pagestyle{{empty}}
+        \centering
+        {{\LARGE\bfseries Telemetry Comparison}} \\
+        \vspace{{0.5cm}}
+        \centering
+        {table}
+        \vfill
+        {graphic}
+        \end{{document}}
+    """)
+
     def focus_names(self) -> list[str]:
         """Focus section names to include in table subheading."""
-        focus_name_template = r"{0}m--{1}m"
+        focus_name_template = r"{0:.0f}m--{1:.0f}m"
         return [
             focus_name_template.format(*report_info.focus_distance_range)
             for report_info in self.report_infos
@@ -120,3 +139,10 @@ class Report:
                 [report_info.focus_stroke for report_info in self.report_infos]
             )
         )
+
+    def to_tex(self) -> str:
+        """Create a LaTeX string for the report."""
+        table_tex = self.generate_table().to_tex()
+        graphic_tex = self.generate_graphic().to_tex()
+        report_tex = self.TEMPLATE.format(table=table_tex, graphic=graphic_tex)
+        return report_tex.strip()

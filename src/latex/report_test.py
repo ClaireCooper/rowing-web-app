@@ -1,3 +1,7 @@
+import tempfile
+import textwrap
+from unittest.mock import Mock, patch
+
 from matplotlib.figure import Figure
 
 from .graphic import Graphic
@@ -6,7 +10,7 @@ from .table import Table, TableRow
 
 
 def test_focus_names(report: Report):
-    expected_focus_names = ["2.42m--61.8m"]
+    expected_focus_names = ["2m--62m"]
     assert expected_focus_names == report.focus_names()
 
 
@@ -20,7 +24,7 @@ def test_generate_table(report: Report):
 
     expected_table = Table(
         names=["test_extended"],
-        focus_names=["2.42m--61.8m"],
+        focus_names=["2m--62m"],
         full_piece_rows=[
             TableRow(r"Distance (m)", ["64"]),
             TableRow(r"Stroke rate (str/min)", ["35.4"]),
@@ -53,3 +57,55 @@ def test_generate_graphic(report: Report, figure: Figure):
     expected_graphic = Graphic(figure)
 
     Graphic.assert_equal(expected_graphic, graphic)
+
+
+def test_to_tex(report: Report):
+    temp_handle, temp_filename = tempfile.mkstemp()
+    with patch.object(tempfile, "mkstemp", Mock(return_value=(temp_handle, temp_filename))):
+        report_tex = report.to_tex()
+
+    expected_tex = textwrap.dedent(r"""
+        \documentclass[11pt,a4paper]{article}
+        \usepackage[margin=1cm]{geometry}
+        \usepackage{booktabs}
+        \usepackage{graphicx}
+
+        \begin{document}
+        \pagestyle{empty}
+        \centering
+        {\LARGE\bfseries Telemetry Comparison} \\
+        \vspace{0.5cm}
+        \centering
+        \begin{tabular}{@{} r c c @{}}
+        \toprule
+        \textbf{Full piece} & \textbf{test_extended} \\
+        \midrule
+        Distance (m) & 64 \\
+        Stroke rate (str/min) & 35.4 \\
+        500m split (m:ss) & 1:23.8 \\
+        Boat speed (m/s) & 5.96 \\
+        Distance per stroke (m/str) & 10.1 \\
+        Crew power (W) & 231 \\
+        \midrule
+        \textbf{Focus} & \textbf{2m--62m} \\
+        \midrule
+        Stroke rate (str/min) & 35.5 \\
+        500m split (m:ss) & 1:24.2 \\
+        Boat speed (m/s) & 5.94 \\
+        Distance per stroke (m/str) & 10.0 \\
+        Crew power (W) & 230 \\
+        Min speed (m/s) & 4.85 \\
+        Max speed (m/s) & 6.94 \\
+        Time in deceleration (\%) & 31 \\
+        Deceleration start angle (deg) & -23 \\
+        Angle from catch to acceleration (deg) & 7 \\
+        Drive time crew range (s) & 0.90--0.97 \\
+        Recovery time crew range (s) & 0.73--0.80 \\
+        \bottomrule
+        \end{tabular}
+        \vfill
+        \includegraphics[width=\textwidth,height=15cm]{boat_race_fig.pdf}
+        \end{document}
+    """)
+    expected_tex = expected_tex.replace("boat_race_fig.pdf", temp_filename)
+    assert expected_tex.strip() == report_tex
