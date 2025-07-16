@@ -10,7 +10,7 @@ def test_graphic_to_tex(figure: Figure):
     graphic = Graphic(figure)
     tex = graphic.to_tex()
     expected_tex_pattern = r"^\\includegraphics\[width=\\textwidth,height=15cm\]{(.*\.pdf)}$"
-    match = re.match(expected_tex_pattern, tex.strip())
+    match = re.match(expected_tex_pattern, tex)
     assert match is not None
     filename = match.group(1)
     assert os.path.exists(filename)

@@ -48,7 +48,7 @@ class Table:
             full_piece_rows=full_piece_rows,
             formatted_focus_names=formatted_focus_names,
             focus_rows=focus_rows,
-        )
+        ).strip()
 
     def add_full_piece_row(self, row_name: str, values: list[str]) -> None:
         """Add a row to the full piece section of the table."""
