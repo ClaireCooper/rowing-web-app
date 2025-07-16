@@ -1,6 +1,6 @@
 import pytest
 
-from .utils import escape_special_characters
+from .utils import LaTeX, bold, escape_special_characters
 
 
 @pytest.mark.parametrize(
@@ -13,5 +13,18 @@ from .utils import escape_special_characters
         ),
     ],
 )
-def test_escape_special_characters(text: str, escaped: str):
+def test_escape_special_characters(text: str, escaped: LaTeX):
     assert escaped == escape_special_characters(text)
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("", r"\textbf{}"),
+        ("hi", r"\textbf{hi}"),
+        ("hello world", r"\textbf{hello world}"),
+        (r"hello\_world", r"\textbf{hello\_world}"),
+    ],
+)
+def test_bold(text: LaTeX, expected: LaTeX):
+    assert bold(text) == expected
