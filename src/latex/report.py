@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import re
 import textwrap
 from typing import Callable, ClassVar
 
@@ -31,6 +32,7 @@ class Report:
         \end{{document}}
     """)
 
+    @property
     def focus_names(self) -> list[str]:
         """Focus section names to include in table subheading."""
         focus_name_template = r"{0:.0f}m--{1:.0f}m"
@@ -39,13 +41,14 @@ class Report:
             for report_info in self.report_infos
         ]
 
+    @property
     def names(self) -> list[str]:
         """Filenames to include in table heading."""
         return [report_info.name for report_info in self.report_infos]
 
     def generate_table(self) -> Table:
         """Generate a `Table` of stats for the report."""
-        table = Table(names=self.names(), focus_names=self.focus_names())
+        table = Table(names=self.names, focus_names=self.focus_names)
 
         full_piece_only_display_info = [
             ("Distance (m)", lambda piece_stats: f"{piece_stats.distance:.0f}")
@@ -146,3 +149,14 @@ class Report:
         graphic_tex = self.generate_graphic().to_tex()
         report_tex = self.TEMPLATE.format(table=table_tex, graphic=graphic_tex)
         return report_tex.strip()
+
+    def pdf_filename(self) -> str:
+        """Generate useful filename to save report pdf to."""
+        prefix = "Comparison "
+        suffix = ".pdf"
+        body = " ".join(
+            f"{report_info.name} ({re.sub(r'-+', '-', focus_name)})"
+            for report_info, focus_name in zip(self.report_infos, self.focus_names, strict=True)
+        )
+
+        return prefix + body + suffix

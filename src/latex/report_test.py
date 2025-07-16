@@ -11,12 +11,12 @@ from .table import Table, TableRow
 
 def test_focus_names(report: Report):
     expected_focus_names = ["2m--62m"]
-    assert expected_focus_names == report.focus_names()
+    assert expected_focus_names == report.focus_names
 
 
 def test_names(report: Report):
     expected_names = ["test_extended"]
-    assert expected_names == report.names()
+    assert expected_names == report.names
 
 
 def test_generate_table(report: Report):
@@ -109,3 +109,9 @@ def test_to_tex(report: Report):
     """)
     expected_tex = expected_tex.replace("boat_race_fig.pdf", temp_filename)
     assert expected_tex.strip() == report_tex
+
+
+def test_report_pdf_filename(report: Report):
+    expected_report_filename = "Comparison test_extended (2m-62m).pdf"
+    report_filename = report.pdf_filename()
+    assert expected_report_filename == report_filename
