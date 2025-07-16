@@ -1,3 +1,4 @@
+import os.path
 import tempfile
 import textwrap
 from unittest.mock import Mock, patch
@@ -11,12 +12,12 @@ from .table import Table, TableRow
 
 def test_focus_names(report: Report):
     expected_focus_names = ["2m--62m"]
-    assert expected_focus_names == report.focus_names()
+    assert expected_focus_names == report.focus_names
 
 
 def test_names(report: Report):
     expected_names = [r"test\_extended"]
-    assert expected_names == report.names()
+    assert expected_names == report.names
 
 
 def test_generate_table(report: Report):
@@ -109,3 +110,19 @@ def test_to_tex(report: Report):
     """)
     expected_tex = expected_tex.replace("boat_race_fig.pdf", temp_filename)
     assert expected_tex.strip() == report_tex
+
+
+def test_report_pdf_filename(report: Report):
+    expected_report_name = "Comparison test_extended (2m-62m)"
+    report_name = report.pdf_name
+    assert expected_report_name == report_name
+
+
+def test_generate_pdf(report: Report):
+    pdf_filename = report.generate_pdf()
+
+    assert pdf_filename.endswith(".pdf")
+    assert not pdf_filename.endswith(".pdf.pdf")
+    assert os.path.exists(pdf_filename)
+    assert os.path.isfile(pdf_filename)
+    assert os.path.getsize(pdf_filename) > 0

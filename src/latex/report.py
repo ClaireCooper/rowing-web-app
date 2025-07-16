@@ -1,4 +1,9 @@
 from dataclasses import dataclass
+from functools import cached_property
+import os
+import re
+import subprocess
+import tempfile
 import textwrap
 from typing import Callable, ClassVar
 
@@ -32,6 +37,7 @@ class Report:
         \end{{document}}
     """)
 
+    @cached_property
     def focus_names(self) -> list[Latex]:
         """Focus section names to include in table subheading."""
         focus_name_template = r"{0:.0f}m--{1:.0f}m"
@@ -40,13 +46,14 @@ class Report:
             for report_info in self.report_infos
         ]
 
+    @cached_property
     def names(self) -> list[Latex]:
         """Filenames to include in table heading."""
         return [escape_special_characters(report_info.name) for report_info in self.report_infos]
 
     def generate_table(self) -> Table:
         """Generate a `Table` of stats for the report."""
-        table = Table(names=self.names(), focus_names=self.focus_names())
+        table = Table(names=self.names, focus_names=self.focus_names)
 
         full_piece_only_display_info = [
             ("Distance (m)", lambda piece_stats: f"{piece_stats.distance:.0f}")
@@ -147,3 +154,35 @@ class Report:
         graphic_tex = self.generate_graphic().to_tex()
         report_tex = self.TEMPLATE.format(table=table_tex, graphic=graphic_tex)
         return report_tex.strip()
+
+    @cached_property
+    def pdf_name(self) -> str:
+        """Generate useful name to save report pdf to (excludes file extension)."""
+        prefix = "Comparison "
+        body = " ".join(
+            f"{report_info.name} ({re.sub(r'-+', '-', focus_name)})"
+            for report_info, focus_name in zip(self.report_infos, self.focus_names, strict=True)
+        )
+
+        return prefix + body
+
+    def generate_pdf(self) -> str:
+        """Generate pdf file and return the filename."""
+
+        temp_dir = tempfile.mkdtemp()
+        temp_tex_handle, temp_tex_filename = tempfile.mkstemp(suffix=".tex", dir=temp_dir)
+        with open(temp_tex_handle, "w") as f:
+            f.write(self.to_tex())
+
+        command = (
+            "pdflatex -interaction=nonstopmode "
+            f"'-output-directory={temp_dir}' "
+            f"-jobname '{self.pdf_name}' "
+            f"'{temp_tex_filename}'"
+        )
+        print(command)
+        subprocess.run(command, shell=True)
+
+        os.remove(temp_tex_filename)
+
+        return os.path.join(temp_dir, self.pdf_name + ".pdf")
