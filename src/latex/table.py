@@ -15,7 +15,7 @@ class TableRow:
 
 @dataclass
 class Table:
-    filenames: list[str]
+    names: list[str]
     focus_names: list[str]
     _: dataclasses.KW_ONLY
     full_piece_rows: list[TableRow] = field(default_factory=list)
@@ -24,7 +24,7 @@ class Table:
     TEMPLATE: ClassVar[str] = textwrap.dedent(r"""
         \begin{{tabular}}{{@{{}} r c c @{{}}}}
         \toprule
-        \textbf{{Full piece}} & {formatted_filenames} \\
+        \textbf{{Full piece}} & {formatted_names} \\
         \midrule
         {full_piece_rows}
         \midrule
@@ -37,14 +37,14 @@ class Table:
 
     def to_tex(self) -> str:
         """Create a LaTeX string for the table."""
-        formatted_filenames = " & ".join([rf"\textbf{{{filename}}}" for filename in self.filenames])
+        formatted_names = " & ".join([rf"\textbf{{{name}}}" for name in self.names])
         full_piece_rows = "\n".join(row.to_tex() for row in self.full_piece_rows)
         focus_rows = "\n".join(row.to_tex() for row in self.focus_rows)
         formatted_focus_names = " & ".join(
             [rf"\textbf{{{focus_name}}}" for focus_name in self.focus_names]
         )
         return self.TEMPLATE.format(
-            formatted_filenames=formatted_filenames,
+            formatted_names=formatted_names,
             full_piece_rows=full_piece_rows,
             formatted_focus_names=formatted_focus_names,
             focus_rows=focus_rows,

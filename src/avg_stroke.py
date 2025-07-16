@@ -1,5 +1,6 @@
 import dataclasses
 from dataclasses import dataclass
+from functools import cached_property
 import os.path
 from typing import Self
 
@@ -30,27 +31,27 @@ class AvgStroke:
         assert np.isclose(expected.duration, actual.duration, atol=0.01)
         assert expected.basename == actual.basename
 
-    @property
+    @cached_property
     def name(self) -> str:
         name, _ = os.path.splitext(self.basename)
         return name
 
-    @property
+    @cached_property
     def min_speed(self) -> float:
         """Minimum speed during stroke in meters per second."""
         return self.df.Speed.min()
 
-    @property
+    @cached_property
     def max_speed(self) -> float:
         """Maximum speed during stroke in meters per second."""
         return self.df.Speed.max()
 
-    @property
+    @cached_property
     def time_proportion_in_decel(self) -> float:
         """Proportion of time with negative acceleration."""
         return (self.df.Accel < 0).sum() / len(self.df)
 
-    @property
+    @cached_property
     def decel_start_angle(self) -> float:
         """Angle in recovery when boat starts slowing down."""
         jerk = np.roll(self.df.Accel, -1) - self.df.Accel
@@ -61,7 +62,7 @@ class AvgStroke:
         decel_start_angle = self.calculate_zero_accel_angle(feasible_sub_df)
         return decel_start_angle
 
-    @property
+    @cached_property
     def displacement_angle(self) -> float:
         """Difference in angle between catch and point where acceleration becomes positive."""
         catch_angle = self.df.StrokeGateAngle.min()
@@ -90,7 +91,7 @@ class AvgStroke:
             ],
         )
 
-    @property
+    @cached_property
     def drive_times(self) -> list[float]:
         """Calculate time in seconds spent in the drive for each crew member."""
         catch_renormalized_columns = [
@@ -104,7 +105,7 @@ class AvgStroke:
         ]
         return [drive_index.item() / 100 * self.duration for drive_index in drive_indices]
 
-    @property
+    @cached_property
     def recovery_times(self) -> list[float]:
         """Calculate time in seconds spent in the recovery for each crew member."""
         return [self.duration - drive_time for drive_time in self.drive_times]

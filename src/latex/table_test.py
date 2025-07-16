@@ -24,7 +24,7 @@ def test_multiple_columns_table_row_to_tex():
 def test_add_full_piece_rows(empty_table: Table):
     table = empty_table
     expected_table = Table(
-        filenames=["file1", "file2"],
+        names=["file1", "file2"],
         focus_names=["5th 500m", "5th 500m"],
         full_piece_rows=[
             TableRow("Distance (m)", ["200", "3000"]),
@@ -39,7 +39,7 @@ def test_add_full_piece_rows(empty_table: Table):
 def test_add_focus_rows(empty_table: Table):
     table = empty_table
     expected_table = Table(
-        filenames=["file1", "file2"],
+        names=["file1", "file2"],
         focus_names=["5th 500m", "5th 500m"],
         focus_rows=[
             TableRow("Drive time crew range (s)", ["0.87-0.99", "0.84-0.92"]),
@@ -54,7 +54,7 @@ def test_add_focus_rows(empty_table: Table):
 def test_add_full_piece_and_focus_rows(empty_table: Table):
     table = empty_table
     expected_table = Table(
-        filenames=["file1", "file2"],
+        names=["file1", "file2"],
         focus_names=["5th 500m", "5th 500m"],
         full_piece_rows=[TableRow("Distance (m)", ["200", "3000"])],
         focus_rows=[TableRow("Drive time crew range (s)", ["0.87-0.99", "0.84-0.92"])],

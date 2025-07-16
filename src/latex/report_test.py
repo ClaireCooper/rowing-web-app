@@ -1,4 +1,5 @@
 from .report import Report
+from .table import Table, TableRow
 
 
 def test_focus_names(report: Report):
@@ -9,3 +10,36 @@ def test_focus_names(report: Report):
 def test_names(report: Report):
     expected_names = ["test_extended"]
     assert expected_names == report.names()
+
+
+def test_generate_table(report: Report):
+    table = report.generate_table()
+
+    expected_table = Table(
+        names=["test_extended"],
+        focus_names=["2.42m--61.8m"],
+        full_piece_rows=[
+            TableRow(r"Distance (m)", ["64"]),
+            TableRow(r"Stroke rate (str/min)", ["35.4"]),
+            TableRow(r"500m split (m:ss)", ["1:23.8"]),
+            TableRow(r"Boat speed (m/s)", ["5.96"]),
+            TableRow(r"Distance per stroke (m/str)", ["10.1"]),
+            TableRow(r"Crew power (W)", ["231"]),
+        ],
+        focus_rows=[
+            TableRow(r"Stroke rate (str/min)", ["35.5"]),
+            TableRow(r"500m split (m:ss)", ["1:24.2"]),
+            TableRow(r"Boat speed (m/s)", ["5.94"]),
+            TableRow(r"Distance per stroke (m/str)", ["10.0"]),
+            TableRow(r"Crew power (W)", ["230"]),
+            TableRow(r"Min speed (m/s)", ["4.85"]),
+            TableRow(r"Max speed (m/s)", ["6.94"]),
+            TableRow(r"Time in deceleration (\%)", ["31"]),
+            TableRow(r"Deceleration start angle (deg)", ["-23"]),
+            TableRow(r"Angle from catch to acceleration (deg)", ["7"]),
+            TableRow(r"Drive time crew range (s)", ["0.90--0.97"]),
+            TableRow(r"Recovery time crew range (s)", ["0.73--0.80"]),
+        ],
+    )
+
+    assert expected_table == table

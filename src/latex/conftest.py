@@ -9,7 +9,7 @@ from .table import Table
 
 @pytest.fixture
 def empty_table() -> Table:
-    return Table(filenames=["file1", "file2"], focus_names=["5th 500m", "5th 500m"])
+    return Table(names=["file1", "file2"], focus_names=["5th 500m", "5th 500m"])
 
 
 @pytest.fixture

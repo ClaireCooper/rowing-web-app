@@ -1,6 +1,10 @@
 from dataclasses import dataclass
+from typing import Callable
 
+from ..avg_stroke import AvgStroke
+from ..piece_stats import PieceStats
 from ..report_info import ReportInfo
+from .table import Table
 
 
 @dataclass
@@ -18,3 +22,92 @@ class Report:
     def names(self) -> list[str]:
         """Filenames to include in table heading."""
         return [report_info.name for report_info in self.report_infos]
+
+    def generate_table(self) -> Table:
+        """Generate a `Table` of stats for the report."""
+        table = Table(names=self.names(), focus_names=self.focus_names())
+
+        full_piece_only_display_info = [
+            ("Distance (m)", lambda piece_stats: f"{piece_stats.distance:.0f}")
+        ]
+        for stat_name, display_stat in full_piece_only_display_info:
+            self.add_full_piece_stat(table, stat_name, display_stat)
+
+        shared_display_info = [
+            ("Stroke rate (str/min)", lambda piece_stats: f"{piece_stats.stroke_rate:.1f}"),
+            (
+                "500m split (m:ss)",
+                lambda piece_stats: f"{piece_stats.split // 60:.0f}:{piece_stats.split % 60:04.1f}",
+            ),
+            ("Boat speed (m/s)", lambda piece_stats: f"{piece_stats.boat_speed:.2f}"),
+            (
+                "Distance per stroke (m/str)",
+                lambda piece_stats: f"{piece_stats.distance_per_stroke:.1f}",
+            ),
+            ("Crew power (W)", lambda piece_stats: f"{piece_stats.avg_power:.0f}"),
+        ]
+        for stat_name, display_stat in shared_display_info:
+            self.add_shared_stat(table, stat_name, display_stat)
+
+        focus_display_info = [
+            ("Min speed (m/s)", lambda avg_stroke: f"{avg_stroke.min_speed:.2f}"),
+            ("Max speed (m/s)", lambda avg_stroke: f"{avg_stroke.max_speed:.2f}"),
+            (
+                r"Time in deceleration (\%)",
+                lambda avg_stroke: f"{avg_stroke.time_proportion_in_decel * 100:.0f}",
+            ),
+            (
+                "Deceleration start angle (deg)",
+                lambda avg_stroke: f"{avg_stroke.decel_start_angle:.0f}",
+            ),
+            (
+                "Angle from catch to acceleration (deg)",
+                lambda avg_stroke: f"{avg_stroke.displacement_angle:.0f}",
+            ),
+            (
+                "Drive time crew range (s)",
+                lambda avg_stroke: f"{min(avg_stroke.drive_times):.2f}"
+                f"--{max(avg_stroke.drive_times):.2f}",
+            ),
+            (
+                "Recovery time crew range (s)",
+                lambda avg_stroke: f"{min(avg_stroke.recovery_times):.2f}"
+                f"--{max(avg_stroke.recovery_times):.2f}",
+            ),
+        ]
+        for stat_name, display_stat in focus_display_info:
+            self.add_focus_stroke_stat(table, stat_name, display_stat)
+
+        return table
+
+    def add_full_piece_stat(
+        self, table: Table, stat_name: str, display_stat: Callable[[PieceStats], str]
+    ) -> None:
+        """Add summary stat to full piece section of `table`."""
+        table.add_full_piece_row(
+            stat_name,
+            [display_stat(report_info.full_piece_stats) for report_info in self.report_infos],
+        )
+
+    def add_focus_stat(
+        self, table: Table, stat_name: str, display_stat: Callable[[PieceStats], str]
+    ) -> None:
+        """Add summary stat to focus section of `table`."""
+        table.add_focus_row(
+            stat_name, [display_stat(report_info.focus_stats) for report_info in self.report_infos]
+        )
+
+    def add_shared_stat(
+        self, table: Table, stat_name: str, display_stat: Callable[[PieceStats], str]
+    ) -> None:
+        """Add summary stat to full piece and focus sections of `table`."""
+        self.add_full_piece_stat(table, stat_name, display_stat)
+        self.add_focus_stat(table, stat_name, display_stat)
+
+    def add_focus_stroke_stat(
+        self, table: Table, stat_name: str, display_stat: Callable[[AvgStroke], str]
+    ) -> None:
+        """Add stroke stat to focus section of `table`."""
+        table.add_focus_row(
+            stat_name, [display_stat(report_info.focus_stroke) for report_info in self.report_infos]
+        )
