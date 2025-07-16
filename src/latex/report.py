@@ -1,5 +1,9 @@
 from dataclasses import dataclass
+from functools import cached_property
+import os
 import re
+import subprocess
+import tempfile
 import textwrap
 from typing import Callable, ClassVar
 
@@ -33,7 +37,7 @@ class Report:
         \end{{document}}
     """)
 
-    @property
+    @cached_property
     def focus_names(self) -> list[Latex]:
         """Focus section names to include in table subheading."""
         focus_name_template = r"{0:.0f}m--{1:.0f}m"
@@ -42,7 +46,7 @@ class Report:
             for report_info in self.report_infos
         ]
 
-    @property
+    @cached_property
     def names(self) -> list[Latex]:
         """Filenames to include in table heading."""
         return [escape_special_characters(report_info.name) for report_info in self.report_infos]
@@ -151,13 +155,34 @@ class Report:
         report_tex = self.TEMPLATE.format(table=table_tex, graphic=graphic_tex)
         return report_tex.strip()
 
-    def pdf_filename(self) -> str:
-        """Generate useful filename to save report pdf to."""
+    @cached_property
+    def pdf_name(self) -> str:
+        """Generate useful name to save report pdf to (excludes file extension)."""
         prefix = "Comparison "
-        suffix = ".pdf"
         body = " ".join(
             f"{report_info.name} ({re.sub(r'-+', '-', focus_name)})"
             for report_info, focus_name in zip(self.report_infos, self.focus_names, strict=True)
         )
 
-        return prefix + body + suffix
+        return prefix + body
+
+    def generate_pdf(self) -> str:
+        """Generate pdf file and return the filename."""
+
+        temp_dir = tempfile.mkdtemp()
+        temp_tex_handle, temp_tex_filename = tempfile.mkstemp(suffix=".tex", dir=temp_dir)
+        with open(temp_tex_handle, "w") as f:
+            f.write(self.to_tex())
+
+        command = (
+            "pdflatex -interaction=nonstopmode "
+            f"'-output-directory={temp_dir}' "
+            f"-jobname '{self.pdf_name}' "
+            f"'{temp_tex_filename}'"
+        )
+        print(command)
+        subprocess.run(command, shell=True)
+
+        os.remove(temp_tex_filename)
+
+        return os.path.join(temp_dir, self.pdf_name + ".pdf")

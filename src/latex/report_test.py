@@ -1,3 +1,4 @@
+import os.path
 import tempfile
 import textwrap
 from unittest.mock import Mock, patch
@@ -112,6 +113,16 @@ def test_to_tex(report: Report):
 
 
 def test_report_pdf_filename(report: Report):
-    expected_report_filename = "Comparison test_extended (2m-62m).pdf"
-    report_filename = report.pdf_filename()
-    assert expected_report_filename == report_filename
+    expected_report_name = "Comparison test_extended (2m-62m)"
+    report_name = report.pdf_name
+    assert expected_report_name == report_name
+
+
+def test_generate_pdf(report: Report):
+    pdf_filename = report.generate_pdf()
+
+    assert pdf_filename.endswith(".pdf")
+    assert not pdf_filename.endswith(".pdf.pdf")
+    assert os.path.exists(pdf_filename)
+    assert os.path.isfile(pdf_filename)
+    assert os.path.getsize(pdf_filename) > 0
