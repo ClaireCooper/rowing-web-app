@@ -172,6 +172,8 @@ class AvgStroke:
                     spine.set_color("black")
                     spine.set_linewidth(1)
 
+                ax.xaxis.set_tick_params(labelbottom=True)
+                ax.yaxis.set_tick_params(labelleft=True)
                 ax.grid(True, color="lightgray")
 
         [[ax, *_], *_] = axs
