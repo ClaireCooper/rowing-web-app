@@ -4,6 +4,8 @@ from typing import TypeAlias
 Latex: TypeAlias = str
 LatexTemplate: TypeAlias = str
 
+FONT_SIZE: int = 12
+
 
 def escape_special_characters(text: str) -> Latex:
     """Escape special LaTeX characters in `text`.

@@ -11,6 +11,8 @@ import numpy as np
 import pandas as pd
 from strictly_typed_pandas import DataSet
 
+from .latex.utils import FONT_SIZE
+
 plt.rcParams["axes.unicode_minus"] = False
 
 
@@ -161,9 +163,9 @@ class AvgStroke:
             for col, (x_axis, loop) in enumerate(x_axes_and_loop):
                 ax = axs[row, col]
                 if row == num_rows - 1:
-                    ax.set_xlabel(title_mapping[x_axis])
+                    ax.set_xlabel(title_mapping[x_axis], fontsize=FONT_SIZE)
                 if col == 0:
-                    ax.set_ylabel(title_mapping[y_axis])
+                    ax.set_ylabel(title_mapping[y_axis], fontsize=FONT_SIZE)
                 for avg_stroke in avg_strokes:
                     avg_stroke.generate_graph(ax=ax, x=x_axis, y=y_axis, loop=loop)
 

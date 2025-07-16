@@ -12,7 +12,7 @@ from ..piece_stats import PieceStats
 from ..report_info import ReportInfo
 from .graphic import Graphic
 from .table import Table
-from .utils import Latex, LatexTemplate, escape_special_characters
+from .utils import FONT_SIZE, Latex, LatexTemplate, escape_special_characters
 
 
 @dataclass
@@ -20,7 +20,7 @@ class Report:
     report_infos: list[ReportInfo]
 
     TEMPLATE: ClassVar[LatexTemplate] = textwrap.dedent(r"""
-        \documentclass[11pt,a4paper]{{article}}
+        \documentclass[{font_size}pt,a4paper]{{article}}
         \usepackage[margin=1cm]{{geometry}}
         \usepackage{{booktabs}}
         \usepackage{{graphicx}}
@@ -155,7 +155,7 @@ class Report:
         """Create a LaTeX string for the report."""
         table_tex = self.generate_table().to_tex()
         graphic_tex = self.generate_graphic().to_tex()
-        report_tex = self.TEMPLATE.format(table=table_tex, graphic=graphic_tex)
+        report_tex = self.TEMPLATE.format(table=table_tex, graphic=graphic_tex, font_size=FONT_SIZE)
         return report_tex.strip()
 
     @cached_property

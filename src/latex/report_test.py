@@ -66,7 +66,7 @@ def test_to_tex(report: Report):
         report_tex = report.to_tex()
 
     expected_tex = textwrap.dedent(r"""
-        \documentclass[11pt,a4paper]{article}
+        \documentclass[12pt,a4paper]{article}
         \usepackage[margin=1cm]{geometry}
         \usepackage{booktabs}
         \usepackage{graphicx}
