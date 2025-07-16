@@ -19,6 +19,11 @@ jobs:
         with:
           lfs: true
 
+      - name: Install dependencies
+        run: |
+          sudo apt update -y
+          sudo apt install -y texlive-latex-base texlive-latex-extra texlive-latex-recommended
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
