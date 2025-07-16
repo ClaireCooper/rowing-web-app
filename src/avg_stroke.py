@@ -158,7 +158,10 @@ class AvgStroke:
         for row, y_axis in enumerate(y_axes):
             for col, (x_axis, loop) in enumerate(x_axes_and_loop):
                 ax = axs[row, col]
-                ax.set_title(f"{title_mapping[x_axis]} vs {title_mapping[y_axis]}", fontsize=9)
+                if row == num_rows - 1:
+                    ax.set_xlabel(title_mapping[x_axis])
+                if col == 0:
+                    ax.set_ylabel(title_mapping[y_axis])
                 for avg_stroke in avg_strokes:
                     avg_stroke.generate_graph(ax=ax, x=x_axis, y=y_axis, loop=loop)
 

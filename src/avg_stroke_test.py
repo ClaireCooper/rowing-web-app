@@ -153,7 +153,11 @@ def test_generate_figure(avg_stroke: AvgStroke):
     assert dict(x="NormalizedTime", y="Speed", loop=False) in call_history
     assert dict(x="StrokeGateAngle", y="Accel", loop=True) in call_history
     assert dict(x="StrokeGateAngle", y="Speed", loop=True) in call_history
-    assert fig.axes[0].get_title() == "Gate Angle (deg) vs Acceleration (m/s²)"
-    assert fig.axes[1].get_title() == "Normalized Time (%) vs Acceleration (m/s²)"
-    assert fig.axes[2].get_title() == "Gate Angle (deg) vs Speed (m/s)"
-    assert fig.axes[3].get_title() == "Normalized Time (%) vs Speed (m/s)"
+    assert fig.axes[0].get_xlabel() == ""
+    assert fig.axes[0].get_ylabel() == "Acceleration (m/s²)"
+    assert fig.axes[1].get_xlabel() == ""
+    assert fig.axes[1].get_ylabel() == ""
+    assert fig.axes[2].get_xlabel() == "Gate Angle (deg)"
+    assert fig.axes[2].get_ylabel() == "Speed (m/s)"
+    assert fig.axes[3].get_xlabel() == "Normalized Time (%)"
+    assert fig.axes[3].get_ylabel() == ""

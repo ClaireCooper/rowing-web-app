@@ -8,6 +8,7 @@ from src.report_info import ReportInfo
 
 def make_report(piece_inputs: list[PieceInput]) -> str:
     report_infos = [ReportInfo.load_xlsx(piece_input) for piece_input in piece_inputs]
+    print(report_infos)
     report = Report(report_infos)
     report_filename = report.generate_pdf()
     return report_filename
