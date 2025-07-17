@@ -1,10 +1,11 @@
 import os.path
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
-import pandas as pd
+from flask import Blueprint, flash, redirect, render_template, request, send_file, url_for
 from werkzeug.utils import secure_filename
 
-main = Blueprint("main", __name__)
+from backend import PieceInput, make_report
+
+main_bp = Blueprint("main", __name__)
 
 
 # Configuration
@@ -19,8 +20,8 @@ def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
-@main.route("/", methods=["GET", "POST"])
-def main_get_post():
+@main_bp.route("/", methods=["GET", "POST"])
+def main():
     if request.method == "POST":
         try:
             # Get form data
@@ -32,11 +33,11 @@ def main_get_post():
             # Validate distances
             if start_distance1 >= end_distance1:
                 flash("Dataset 1: End distance must be greater than start distance.", "error")
-                return redirect(url_for(".main_get_post"))
+                return redirect(url_for(".main"))
 
             if start_distance2 >= end_distance2:
                 flash("Dataset 2: End distance must be greater than start distance.", "error")
-                return redirect(url_for(".main_get_post"))
+                return redirect(url_for(".main"))
 
             # Handle file uploads
             file1 = request.files.get("excelFile1")
@@ -44,11 +45,11 @@ def main_get_post():
 
             if not file1 or not file2:
                 flash("Please upload both Excel files.", "error")
-                return redirect(url_for(".main_get_post"))
+                return redirect(url_for(".main"))
 
             if not (allowed_file(file1.filename) and allowed_file(file2.filename)):
                 flash("Please upload valid .xlsx files only.", "error")
-                return redirect(url_for(".main_get_post"))
+                return redirect(url_for(".main"))
 
             # Save uploaded files
             filename1 = secure_filename(file1.filename)
@@ -60,47 +61,29 @@ def main_get_post():
             file1.save(filepath1)
             file2.save(filepath2)
 
-            # Process the Excel files (basic info)
             try:
-                df1 = pd.read_excel(filepath1)
-                df2 = pd.read_excel(filepath2)
-
-                # Print processing results to console
-                print("=" * 50)
-                print("FORM SUBMISSION PROCESSED")
-                print("=" * 50)
-                print("Dataset 1:")
-                print(f"  File: {filename1}")
-                print(f"  Start Distance: {start_distance1}")
-                print(f"  End Distance: {end_distance1}")
-                print(f"  Distance Range: {end_distance1 - start_distance1}")
-                print(f"  Excel Shape: {df1.shape}")
-                print(f"  Excel Columns: {list(df1.columns)}")
-                print()
-                print("Dataset 2:")
-                print(f"  File: {filename2}")
-                print(f"  Start Distance: {start_distance2}")
-                print(f"  End Distance: {end_distance2}")
-                print(f"  Distance Range: {end_distance2 - start_distance2}")
-                print(f"  Excel Shape: {df2.shape}")
-                print(f"  Excel Columns: {list(df2.columns)}")
-                print("=" * 50)
-
-                # Create success message
-                success_msg = f"""
-                Form submitted successfully!
-                Dataset 1: {filename1} (Range: {start_distance1} to {end_distance1})
-                Dataset 2: {filename2} (Range: {start_distance2} to {end_distance2})
-                """
-                flash(success_msg, "success")
+                piece_inputs = [
+                    PieceInput(
+                        filename=filepath1,
+                        start_distance=start_distance1,
+                        end_distance=end_distance1,
+                    ),
+                    PieceInput(
+                        filename=filepath2,
+                        start_distance=start_distance2,
+                        end_distance=end_distance2,
+                    ),
+                ]
+                report_path = make_report(piece_inputs)
+                return send_file(report_path, as_attachment=True)
 
             except Exception as e:
-                flash(f"Error processing Excel files: {str(e)}", "error")
+                flash(f"Error processing files: {str(e)}", "error")
         except ValueError:
             flash("Please enter valid numeric values for distances.", "error")
         except Exception as e:
             flash(f"An error occurred: {str(e)}", "error")
 
-        return redirect(url_for(".main_get_post"))
+        return redirect(url_for(".main"))
 
     return render_template("form.html")
