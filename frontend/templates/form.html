@@ -1,118 +1,197 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Distance Comparison Form</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
     <div class="container mt-5">
-        <div class="row justify-content-center">
-            <div class="col-md-10">
-                <div class="card">
-                    <div class="card-header">
-                        <h4 class="card-title mb-0">Distance Comparison Form</h4>
-                    </div>
-                    <div class="card-body">
-                        {% with messages = get_flashed_messages(with_categories=true) %}
-                            {% if messages %}
-                                {% for category, message in messages %}
-                                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
-                                        {{ message }}
-                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                                    </div>
-                                {% endfor %}
-                            {% endif %}
-                        {% endwith %}
-
-                        <form method="POST" enctype="multipart/form-data" id="distanceForm">
-                            <div class="row">
-                                <!-- Left Column - First Set -->
-                                <div class="col-md-6">
-                                    <h5 class="mb-3">Dataset 1</h5>
-
-                                    <!-- File Upload 1 -->
-                                    <div class="mb-3">
-                                        <label for="excelFile1" class="form-label">Excel File (.xlsx)</label>
-                                        <input type="file" class="form-control" id="excelFile1" name="excelFile1" accept=".xlsx" required>
-                                    </div>
-
-                                    <!-- Start Distance 1 -->
-                                    <div class="mb-3">
-                                        <label for="startDistance1" class="form-label">Start Distance</label>
-                                        <input type="number" class="form-control" id="startDistance1" name="startDistance1" step="0.01" required>
-                                    </div>
-
-                                    <!-- End Distance 1 -->
-                                    <div class="mb-3">
-                                        <label for="endDistance1" class="form-label">End Distance</label>
-                                        <input type="number" class="form-control" id="endDistance1" name="endDistance1" step="0.01" required>
-                                    </div>
-                                </div>
-
-                                <!-- Right Column - Second Set -->
-                                <div class="col-md-6">
-                                    <h5 class="mb-3">Dataset 2</h5>
-
-                                    <!-- File Upload 2 -->
-                                    <div class="mb-3">
-                                        <label for="excelFile2" class="form-label">Excel File (.xlsx)</label>
-                                        <input type="file" class="form-control" id="excelFile2" name="excelFile2" accept=".xlsx" required>
-                                    </div>
-
-                                    <!-- Start Distance 2 -->
-                                    <div class="mb-3">
-                                        <label for="startDistance2" class="form-label">Start Distance</label>
-                                        <input type="number" class="form-control" id="startDistance2" name="startDistance2" step="0.01" required>
-                                    </div>
-
-                                    <!-- End Distance 2 -->
-                                    <div class="mb-3">
-                                        <label for="endDistance2" class="form-label">End Distance</label>
-                                        <input type="number" class="form-control" id="endDistance2" name="endDistance2" step="0.01" required>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Submit Button -->
-                            <div class="text-center">
-                                <button type="submit" class="btn btn-primary">Compare Distances</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+      <div class="row justify-content-center">
+        <div class="col-md-10">
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title mb-0">Distance Comparison Form</h4>
             </div>
+            <div class="card-body">
+              {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %} {% for category, message in messages %}
+              <div
+                class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show"
+                role="alert"
+              >
+                {{ message }}
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="alert"
+                ></button>
+              </div>
+              {% endfor %} {% endif %} {% endwith %}
+
+              <form
+                method="POST"
+                enctype="multipart/form-data"
+                id="distanceForm"
+              >
+                <div class="row">
+                  <!-- Left Column - First Set -->
+                  <div class="col-md-6">
+                    <h5 class="mb-3">Dataset 1</h5>
+
+                    <!-- File Upload 1 -->
+                    <div class="mb-3">
+                      <label for="excelFile1" class="form-label"
+                        >Excel File (.xlsx)</label
+                      >
+                      <input
+                        type="file"
+                        class="form-control"
+                        id="excelFile1"
+                        name="excelFile1"
+                        accept=".xlsx"
+                        required
+                      />
+                    </div>
+
+                    <!-- Start Distance 1 -->
+                    <div class="mb-3">
+                      <label for="startDistance1" class="form-label"
+                        >Start Distance</label
+                      >
+                      <input
+                        type="number"
+                        class="form-control"
+                        id="startDistance1"
+                        name="startDistance1"
+                        step="0.01"
+                        required
+                      />
+                    </div>
+
+                    <!-- End Distance 1 -->
+                    <div class="mb-3">
+                      <label for="endDistance1" class="form-label"
+                        >End Distance</label
+                      >
+                      <input
+                        type="number"
+                        class="form-control"
+                        id="endDistance1"
+                        name="endDistance1"
+                        step="0.01"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <!-- Right Column - Second Set -->
+                  <div class="col-md-6">
+                    <h5 class="mb-3">Dataset 2</h5>
+
+                    <!-- File Upload 2 -->
+                    <div class="mb-3">
+                      <label for="excelFile2" class="form-label"
+                        >Excel File (.xlsx)</label
+                      >
+                      <input
+                        type="file"
+                        class="form-control"
+                        id="excelFile2"
+                        name="excelFile2"
+                        accept=".xlsx"
+                        required
+                      />
+                    </div>
+
+                    <!-- Start Distance 2 -->
+                    <div class="mb-3">
+                      <label for="startDistance2" class="form-label"
+                        >Start Distance</label
+                      >
+                      <input
+                        type="number"
+                        class="form-control"
+                        id="startDistance2"
+                        name="startDistance2"
+                        step="0.01"
+                        required
+                      />
+                    </div>
+
+                    <!-- End Distance 2 -->
+                    <div class="mb-3">
+                      <label for="endDistance2" class="form-label"
+                        >End Distance</label
+                      >
+                      <input
+                        type="number"
+                        class="form-control"
+                        id="endDistance2"
+                        name="endDistance2"
+                        step="0.01"
+                        required
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="text-center">
+                  <button type="submit" class="btn btn-primary">
+                    Compare Distances
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
         </div>
+      </div>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Client-side validation
-        document.getElementById('distanceForm').addEventListener('submit', function(e) {
-            const startDistance1 = parseFloat(document.getElementById('startDistance1').value);
-            const endDistance1 = parseFloat(document.getElementById('endDistance1').value);
-            const startDistance2 = parseFloat(document.getElementById('startDistance2').value);
-            const endDistance2 = parseFloat(document.getElementById('endDistance2').value);
+      // Client-side validation
+      document
+        .getElementById("distanceForm")
+        .addEventListener("submit", function (e) {
+          const startDistance1 = parseFloat(
+            document.getElementById("startDistance1").value,
+          );
+          const endDistance1 = parseFloat(
+            document.getElementById("endDistance1").value,
+          );
+          const startDistance2 = parseFloat(
+            document.getElementById("startDistance2").value,
+          );
+          const endDistance2 = parseFloat(
+            document.getElementById("endDistance2").value,
+          );
 
-            let isValid = true;
-            let errorMessage = '';
+          let isValid = true;
+          let errorMessage = "";
 
-            if (startDistance1 >= endDistance1) {
-                errorMessage += 'Dataset 1: End distance must be greater than start distance.\\n';
-                isValid = false;
-            }
+          if (startDistance1 >= endDistance1) {
+            errorMessage +=
+              "Dataset 1: End distance must be greater than start distance.\\n";
+            isValid = false;
+          }
 
-            if (startDistance2 >= endDistance2) {
-                errorMessage += 'Dataset 2: End distance must be greater than start distance.\\n';
-                isValid = false;
-            }
+          if (startDistance2 >= endDistance2) {
+            errorMessage +=
+              "Dataset 2: End distance must be greater than start distance.\\n";
+            isValid = false;
+          }
 
-            if (!isValid) {
-                e.preventDefault();
-                alert(errorMessage);
-            }
+          if (!isValid) {
+            e.preventDefault();
+            alert(errorMessage);
+          }
         });
     </script>
-</body>
+  </body>
 </html>
