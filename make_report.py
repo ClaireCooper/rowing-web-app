@@ -1,9 +1,9 @@
 import argparse
 import webbrowser
 
-from src.latex.report import Report
-from src.piece_input import PieceInput
-from src.report_info import ReportInfo
+from backend.latex.report import Report
+from backend.piece_input import PieceInput
+from backend.report_info import ReportInfo
 
 
 def make_report(piece_inputs: list[PieceInput]) -> str:
