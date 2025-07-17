@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Distance Comparison Form</title>
+    <title>Telemetry Comparison</title>
     <link
       href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css"
       rel="stylesheet"
@@ -15,7 +15,7 @@
         <div class="col-md-10">
           <div class="card">
             <div class="card-header">
-              <h4 class="card-title mb-0">Distance Comparison Form</h4>
+              <h4 class="card-title mb-0">Telemetry Comparison</h4>
             </div>
             <div class="card-body">
               {% with messages = get_flashed_messages(with_categories=true) %}
@@ -42,7 +42,7 @@
                 <div class="row">
                   <!-- Left Column - First Set -->
                   <div class="col-md-6">
-                    <h5 class="mb-3">Dataset 1</h5>
+                    <h5 class="mb-3">Piece 1</h5>
 
                     <!-- File Upload 1 -->
                     <div class="mb-3">
@@ -102,7 +102,7 @@
 
                   <!-- Right Column - Second Set -->
                   <div class="col-md-6">
-                    <h5 class="mb-3">Dataset 2</h5>
+                    <h5 class="mb-3">Piece 2</h5>
 
                     <!-- File Upload 2 -->
                     <div class="mb-3">
@@ -164,7 +164,7 @@
                 <!-- Submit Button -->
                 <div class="text-center">
                   <button type="submit" class="btn btn-primary">
-                    Compare Distances
+                    Generate PDF
                   </button>
                 </div>
               </form>
