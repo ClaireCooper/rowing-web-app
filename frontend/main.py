@@ -88,10 +88,9 @@ def main_get_post():
 
                 # Create success message
                 success_msg = f"""
-                Form submitted successfully!<br>
+                Form submitted successfully!
                 Dataset 1: {filename1} (Range: {start_distance1} to {end_distance1})
                 Dataset 2: {filename2} (Range: {start_distance2} to {end_distance2})
-                Check console for detailed processing information.
                 """
                 flash(success_msg, "success")
 

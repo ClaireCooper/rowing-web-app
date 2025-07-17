@@ -37,6 +37,7 @@
                 method="POST"
                 enctype="multipart/form-data"
                 id="distanceForm"
+                novalidate
               >
                 <div class="row">
                   <!-- Left Column - First Set -->
@@ -56,6 +57,9 @@
                         accept=".xlsx"
                         required
                       />
+                      <div class="invalid-feedback">
+                        Please select a valid .xlsx file.
+                      </div>
                     </div>
 
                     <!-- Start Distance 1 -->
@@ -71,6 +75,9 @@
                         step="0.01"
                         required
                       />
+                      <div class="invalid-feedback">
+                        Please enter a valid start distance.
+                      </div>
                     </div>
 
                     <!-- End Distance 1 -->
@@ -86,6 +93,10 @@
                         step="0.01"
                         required
                       />
+                      <div class="invalid-feedback">
+                        Please enter a valid end distance that is greater than
+                        start distance.
+                      </div>
                     </div>
                   </div>
 
@@ -106,6 +117,9 @@
                         accept=".xlsx"
                         required
                       />
+                      <div class="invalid-feedback">
+                        Please select a valid .xlsx file.
+                      </div>
                     </div>
 
                     <!-- Start Distance 2 -->
@@ -121,6 +135,9 @@
                         step="0.01"
                         required
                       />
+                      <div class="invalid-feedback">
+                        Please enter a valid start distance.
+                      </div>
                     </div>
 
                     <!-- End Distance 2 -->
@@ -136,6 +153,10 @@
                         step="0.01"
                         required
                       />
+                      <div class="invalid-feedback">
+                        Please enter a valid end distance that is greater than
+                        start distance.
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -155,43 +176,135 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
     <script>
-      // Client-side validation
       document
         .getElementById("distanceForm")
         .addEventListener("submit", function (e) {
-          const startDistance1 = parseFloat(
-            document.getElementById("startDistance1").value,
-          );
-          const endDistance1 = parseFloat(
-            document.getElementById("endDistance1").value,
-          );
-          const startDistance2 = parseFloat(
-            document.getElementById("startDistance2").value,
-          );
-          const endDistance2 = parseFloat(
-            document.getElementById("endDistance2").value,
-          );
+          const form = this;
+          const fileInput1 = document.getElementById("excelFile1");
+          const fileInput2 = document.getElementById("excelFile2");
+          const startDistance1 = document.getElementById("startDistance1");
+          const endDistance1 = document.getElementById("endDistance1");
+          const startDistance2 = document.getElementById("startDistance2");
+          const endDistance2 = document.getElementById("endDistance2");
 
           let isValid = true;
-          let errorMessage = "";
 
-          if (startDistance1 >= endDistance1) {
-            errorMessage +=
-              "Dataset 1: End distance must be greater than start distance.\\n";
-            isValid = false;
+          // Reset previous validation states
+          form.classList.remove("was-validated");
+          [
+            fileInput1,
+            fileInput2,
+            startDistance1,
+            endDistance1,
+            startDistance2,
+            endDistance2,
+          ].forEach((input) => {
+            input.classList.remove("is-invalid");
+          });
+
+          // Validate files
+          function validateFile(input) {
+            if (!input.files.length) {
+              input.classList.add("is-invalid");
+              return false;
+            } else {
+              const file = input.files[0];
+              if (!file.name.toLowerCase().endsWith(".xlsx")) {
+                input.classList.add("is-invalid");
+                return false;
+              }
+            }
+            return true;
           }
 
-          if (startDistance2 >= endDistance2) {
-            errorMessage +=
-              "Dataset 2: End distance must be greater than start distance.\\n";
-            isValid = false;
+          // Validate distances
+          function validateDistancePair(startInput, endInput) {
+            let pairValid = true;
+
+            if (!startInput.value || startInput.value === "") {
+              startInput.classList.add("is-invalid");
+              pairValid = false;
+            }
+
+            if (!endInput.value || endInput.value === "") {
+              endInput.classList.add("is-invalid");
+              pairValid = false;
+            }
+
+            if (startInput.value && endInput.value) {
+              const start = parseFloat(startInput.value);
+              const end = parseFloat(endInput.value);
+
+              if (start >= end) {
+                endInput.classList.add("is-invalid");
+                endInput.nextElementSibling.textContent =
+                  "End distance must be greater than start distance.";
+                pairValid = false;
+              } else {
+                endInput.nextElementSibling.textContent =
+                  "Please enter a valid end distance that is greater than start distance.";
+              }
+            }
+
+            return pairValid;
           }
 
+          // Validate all inputs
+          isValid = validateFile(fileInput1) && isValid;
+          isValid = validateFile(fileInput2) && isValid;
+          isValid =
+            validateDistancePair(startDistance1, endDistance1) && isValid;
+          isValid =
+            validateDistancePair(startDistance2, endDistance2) && isValid;
+
+          alert(isValid);
           if (!isValid) {
             e.preventDefault();
-            alert(errorMessage);
           }
         });
+
+      // Real-time validation for distance comparison
+      function validateDistances(startId, endId) {
+        const startDistance = document.getElementById(startId);
+        const endDistance = document.getElementById(endId);
+
+        if (startDistance.value && endDistance.value) {
+          const start = parseFloat(startDistance.value);
+          const end = parseFloat(endDistance.value);
+
+          if (start >= end) {
+            endDistance.classList.add("is-invalid");
+            endDistance.nextElementSibling.textContent =
+              "End distance must be greater than start distance.";
+          } else {
+            endDistance.classList.remove("is-invalid");
+            endDistance.nextElementSibling.textContent =
+              "Please enter a valid end distance that is greater than start distance.";
+          }
+        }
+      }
+
+      // Add event listeners for real-time validation
+      document
+        .getElementById("startDistance1")
+        .addEventListener("input", () =>
+          validateDistances("startDistance1", "endDistance1"),
+        );
+      document
+        .getElementById("endDistance1")
+        .addEventListener("input", () =>
+          validateDistances("startDistance1", "endDistance1"),
+        );
+      document
+        .getElementById("startDistance2")
+        .addEventListener("input", () =>
+          validateDistances("startDistance2", "endDistance2"),
+        );
+      document
+        .getElementById("endDistance2")
+        .addEventListener("input", () =>
+          validateDistances("startDistance2", "endDistance2"),
+        );
     </script>
   </body>
 </html>
