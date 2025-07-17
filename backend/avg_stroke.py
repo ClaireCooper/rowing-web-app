@@ -145,7 +145,7 @@ class AvgStroke:
         num_cols = len(x_axes_and_wrap)
 
         title_mapping = {
-            "StrokeGateAngle": "Gate Angle (deg)",
+            "StrokeGateAngle": "Stroke Gate Angle (deg)",
             "NormalizedTime": "Normalized Time (%)",
             "Speed": "Speed (m/s)",
             "Accel": "Acceleration (m/s²)",
