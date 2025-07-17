@@ -8,15 +8,27 @@ from .piece_input import PieceInput
     [
         (
             "file name.xlsx:100-500",
-            PieceInput("file name.xlsx", start_distance=100.0, end_distance=500.0),
+            PieceInput(
+                name="file name",
+                filename="file name.xlsx",
+                start_distance=100.0,
+                end_distance=500.0,
+            ),
         ),
         (
             "filena:me.xlsx:0.5-80.4",
-            PieceInput("filena:me.xlsx", start_distance=0.5, end_distance=80.4),
+            PieceInput(
+                name="filena:me", filename="filena:me.xlsx", start_distance=0.5, end_distance=80.4
+            ),
         ),
         (
             "directory/file-name.xlsx:1500-2000",
-            PieceInput("directory/file-name.xlsx", start_distance=1500.0, end_distance=2000.0),
+            PieceInput(
+                filename="directory/file-name.xlsx",
+                name="file-name",
+                start_distance=1500.0,
+                end_distance=2000.0,
+            ),
         ),
     ],
 )

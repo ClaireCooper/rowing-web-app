@@ -20,7 +20,7 @@ class ReportInfo:
     @classmethod
     def load_xlsx(cls, piece_input: PieceInput) -> Self:
         """Generate `ReportInfo` from Excel spreadsheet, generating stats and averaging strokes."""
-        gate_data = GateData.load_xlsx(piece_input.filename)
+        gate_data = GateData.load_xlsx(piece_input.filename, name=piece_input.name)
         focus_gate_data = gate_data.trim_to_distance(
             start_distance=piece_input.start_distance, end_distance=piece_input.end_distance
         )
@@ -41,3 +41,4 @@ class ReportInfo:
         PieceStats.assert_equal(expected.focus_stats, actual.focus_stats)
         AvgStroke.assert_equal(expected.focus_stroke, actual.focus_stroke)
         np.testing.assert_allclose(actual.focus_distance_range, expected.focus_distance_range)
+        assert expected.name == actual.name

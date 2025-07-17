@@ -201,8 +201,12 @@ class GateData:
     aperiodic: DataSet[AperiodicSchema]
 
     @classmethod
-    def load_xlsx(cls, filepath: str) -> Self:
+    def load_xlsx(cls, filepath: str, name: None | str = None) -> Self:
         """Load `GateData` from Excel spreadsheet exported from PowerLine."""
+        if name is None:
+            basename = os.path.basename(filepath)
+            name, _ = os.path.splitext(basename)
+
         df = pd.read_excel(filepath, header=None)
         text = df.to_csv(header=False, index=False)
         _, *sections = re.split(r"^=====,", text, flags=re.MULTILINE)
@@ -217,8 +221,6 @@ class GateData:
                     data[title] = df
 
         clean_data = {title.lower(): cls.clean_section(section) for title, section in data.items()}
-        basename = os.path.basename(filepath)
-        name, _ = os.path.splitext(basename)
         return cls(
             **clean_data,  # type: ignore
             name=name,
