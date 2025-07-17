@@ -11,6 +11,7 @@ from .piece_stats import PieceStats
 
 @dataclass(kw_only=True)
 class ReportInfo:
+    name: str
     full_piece_stats: PieceStats
     focus_stats: PieceStats
     focus_stroke: AvgStroke
@@ -27,6 +28,7 @@ class ReportInfo:
         focus_stats = focus_gate_data.to_piece_stats()
         focus_stroke = focus_gate_data.to_avg_stroke()
         return cls(
+            name=gate_data.name,
             full_piece_stats=full_piece_stats,
             focus_stats=focus_stats,
             focus_stroke=focus_stroke,
@@ -39,7 +41,3 @@ class ReportInfo:
         PieceStats.assert_equal(expected.focus_stats, actual.focus_stats)
         AvgStroke.assert_equal(expected.focus_stroke, actual.focus_stroke)
         np.testing.assert_allclose(actual.focus_distance_range, expected.focus_distance_range)
-
-    @property
-    def name(self) -> str:
-        return self.focus_stroke.name

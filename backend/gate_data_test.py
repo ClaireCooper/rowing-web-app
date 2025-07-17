@@ -395,9 +395,10 @@ def test_clean_section():
     pd.testing.assert_frame_equal(expected_df, clean_df)
 
 
-def test_load_xlsx(gate_data: GateData, test_path: str):
-    loaded_gate_data = GateData.load_xlsx(test_path)
-    GateData.assert_equal(gate_data, loaded_gate_data)
+def test_load_xlsx(extended_gate_data: GateData, extended_test_path: str):
+    loaded_gate_data = GateData.load_xlsx(extended_test_path)
+    GateData.assert_equal(extended_gate_data, loaded_gate_data)
+    assert "test_extended" == loaded_gate_data.name
 
 
 def test_trim_periodic_data():
@@ -469,10 +470,10 @@ def test_trim_aperiodic_data():
 
 
 def test_trim_to_distance_gate_data(gate_data: GateData):
-    trimmed_gate_data = gate_data.trim_to_distance(start_distance=10, end_distance=50)
+    trimmed_gate_data = gate_data.trim_to_distance(start_distance=10.0, end_distance=50.0)
     expected_gate_data = GateData(
         periodic=gate_data.periodic.iloc[85:421].reset_index(drop=True),
         aperiodic=gate_data.aperiodic.iloc[1:].reset_index(drop=True),
-        filename=gate_data.filename,
+        name=gate_data.name + " (10m-50m)",
     )
     GateData.assert_equal(expected_gate_data, trimmed_gate_data)

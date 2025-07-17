@@ -196,7 +196,7 @@ class PeriodicSchemaWithStrokeIdsAndAvgGateAngles(PeriodicSchemaWithStrokeIds):
 
 @dataclass(kw_only=True)
 class GateData:
-    filename: str
+    name: str
     periodic: DataSet[PeriodicSchema]
     aperiodic: DataSet[AperiodicSchema]
 
@@ -217,9 +217,11 @@ class GateData:
                     data[title] = df
 
         clean_data = {title.lower(): cls.clean_section(section) for title, section in data.items()}
+        basename = os.path.basename(filepath)
+        name, _ = os.path.splitext(basename)
         return cls(
             **clean_data,  # type: ignore
-            filename=os.path.basename(filepath),
+            name=name,
         )
 
     @classmethod
@@ -349,7 +351,7 @@ class GateData:
     def assert_equal(cls, expected_gate_data: Self, actual_gate_data: Self) -> None:
         pd.testing.assert_frame_equal(expected_gate_data.periodic, actual_gate_data.periodic)
         pd.testing.assert_frame_equal(expected_gate_data.aperiodic, actual_gate_data.aperiodic)
-        assert expected_gate_data.filename == actual_gate_data.filename
+        assert expected_gate_data.name == actual_gate_data.name
 
     def to_piece_stats(self) -> PieceStats:
         """Create summary statistics."""
@@ -383,7 +385,7 @@ class GateData:
         return AvgStroke(
             avg_stroke_df,  # type: ignore
             duration=piece_duration / num_strokes,
-            basename=self.filename,
+            name=self.name,
         )
 
     @classmethod
@@ -415,5 +417,7 @@ class GateData:
             self.aperiodic, start_time=start_time, end_time=end_time
         )
         return type(self)(
-            periodic=trimmed_periodic_df, aperiodic=trimmed_aperiodic_df, filename=self.filename
+            periodic=trimmed_periodic_df,
+            aperiodic=trimmed_aperiodic_df,
+            name=f"{self.name} ({start_distance:.0f}m-{end_distance:.0f}m)",
         )

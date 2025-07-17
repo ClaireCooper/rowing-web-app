@@ -1,7 +1,6 @@
 import dataclasses
 from dataclasses import dataclass
 from functools import cached_property
-import os.path
 from typing import Self
 
 from matplotlib import pyplot as plt
@@ -27,18 +26,13 @@ class AvgStroke:
     df: DataSet[AvgStrokeSchema]
     _: dataclasses.KW_ONLY
     duration: float
-    basename: str
+    name: str
 
     @classmethod
     def assert_equal(cls, expected: Self, actual: Self) -> None:
         pd.testing.assert_frame_equal(expected.df, actual.df)
         assert np.isclose(expected.duration, actual.duration, atol=0.01)
-        assert expected.basename == actual.basename
-
-    @cached_property
-    def name(self) -> str:
-        name, _ = os.path.splitext(self.basename)
-        return name
+        assert expected.name == actual.name
 
     @cached_property
     def min_speed(self) -> float:

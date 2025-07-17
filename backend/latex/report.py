@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 from functools import cached_property
 import os
-import re
 import subprocess
 import tempfile
 import textwrap
@@ -162,11 +161,7 @@ class Report:
     def pdf_name(self) -> str:
         """Generate useful name to save report pdf to (excludes file extension)."""
         prefix = "Comparison "
-        body = " ".join(
-            f"{report_info.name} ({re.sub(r'-+', '-', focus_name)})"
-            for report_info, focus_name in zip(self.report_infos, self.focus_names, strict=True)
-        )
-
+        body = " ".join(report_info.focus_stroke.name for report_info in self.report_infos)
         return prefix + body
 
     def generate_pdf(self) -> str:

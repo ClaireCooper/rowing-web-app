@@ -121,7 +121,7 @@ def test_generate_no_loop_graph(avg_stroke: AvgStroke):
     ydata = np.array(line.get_ydata())
     np.testing.assert_array_equal(xdata, np.arange(101))
     assert ydata[0] == ydata[-1]
-    assert line.get_label() == avg_stroke.basename.split(".")[0]
+    assert line.get_label() == avg_stroke.name.split(".")[0]
 
 
 def test_generate_loop_graph(avg_stroke: AvgStroke):
@@ -134,7 +134,7 @@ def test_generate_loop_graph(avg_stroke: AvgStroke):
     assert len(ydata) == 101
     assert xdata[0] == xdata[-1]
     assert ydata[0] == ydata[-1]
-    assert line.get_label() == avg_stroke.basename.split(".")[0]
+    assert line.get_label() == avg_stroke.name.split(".")[0]
 
 
 def test_generate_figure(avg_stroke: AvgStroke):

@@ -26,12 +26,10 @@ def extended_test_path(test_folder: str) -> str:
 
 
 @pytest.fixture
-def gate_data(test_folder: str, test_path: str) -> GateData:
+def gate_data(test_folder: str) -> GateData:
     periodic_df: DataSet[PeriodicSchema] = pd.read_csv(os.path.join(test_folder, "periodic.csv"))  # type: ignore
     aperiodic_df: DataSet[AperiodicSchema] = pd.read_csv(os.path.join(test_folder, "aperiodic.csv"))  # type: ignore
-    return GateData(
-        periodic=periodic_df, aperiodic=aperiodic_df, filename=os.path.basename(test_path)
-    )
+    return GateData(periodic=periodic_df, aperiodic=aperiodic_df, name="test_extended (2m-62m)")
 
 
 @pytest.fixture
@@ -50,25 +48,23 @@ def extended_piece_stats() -> PieceStats:
 
 
 @pytest.fixture
-def avg_stroke(test_folder: str, test_path: str) -> AvgStroke:
+def avg_stroke(test_folder: str) -> AvgStroke:
     df: DataSet[AvgStrokeSchema] = pd.read_csv(
         os.path.join(test_folder, "avg_stroke.csv"), index_col="NormalizedTime"
     )  # type: ignore
-    return AvgStroke(df, duration=1.7, basename=os.path.basename(test_path))
+    return AvgStroke(df, duration=1.7, name="test_extended (2m-62m)")
 
 
 @pytest.fixture
 def report_info(
-    extended_piece_stats: PieceStats,
-    piece_stats: PieceStats,
-    avg_stroke: AvgStroke,
-    extended_test_path: str,
+    extended_piece_stats: PieceStats, piece_stats: PieceStats, avg_stroke: AvgStroke
 ) -> ReportInfo:
     report_info = ReportInfo(
+        name="test_extended",
         full_piece_stats=extended_piece_stats,
         focus_stats=piece_stats,
         focus_stroke=avg_stroke,
         focus_distance_range=(2.42, 61.80),
     )
-    report_info.focus_stroke.basename = os.path.basename(extended_test_path)
+    report_info.focus_stroke.name = "test_extended (2m-62m)"
     return report_info
