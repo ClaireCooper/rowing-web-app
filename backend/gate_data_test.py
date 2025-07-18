@@ -1,3 +1,5 @@
+import os.path
+import tempfile
 import textwrap
 
 import numpy as np
@@ -490,3 +492,17 @@ def test_trim_to_distance_raises_value_error_when_more_than_one_meter_past_end_o
 ):
     with pytest.raises(ValueError, match=r"(E|e)nd distance.*59\.3m.*61m"):
         gate_data.trim_to_distance(start_distance=10.0, end_distance=61.0)
+
+
+def test_raises_parser_error_when_empty_xlsx():
+    _, temp_name = tempfile.mkstemp(suffix=".xlsx")
+    with pytest.raises(pd.errors.ParserError, match=rf"Excel.*{os.path.basename(temp_name)}"):
+        GateData.load_xlsx(temp_name)
+
+
+def test_raises_parser_error_when_corrupt_xlsx(test_path: str):
+    test_df = pd.read_excel(test_path, header=None)
+    _, temp_name = tempfile.mkstemp(suffix=".xlsx")
+    test_df.to_csv(temp_name)
+    with pytest.raises(pd.errors.ParserError, match=rf"Excel.*{os.path.basename(temp_name)}"):
+        GateData.load_xlsx(temp_name)

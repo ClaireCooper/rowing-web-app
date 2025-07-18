@@ -207,7 +207,12 @@ class GateData:
             basename = os.path.basename(filepath)
             name, _ = os.path.splitext(basename)
 
-        df = pd.read_excel(filepath, header=None)
+        try:
+            df = pd.read_excel(filepath, header=None)
+        except ValueError:
+            raise pd.errors.ParserError(
+                f"Failed to read Excel file '{name}.xlsx'. Please try a different file."
+            )
         text = df.to_csv(header=False, index=False)
         _, *sections = re.split(r"^=====,", text, flags=re.MULTILINE)
 
