@@ -20,3 +20,10 @@ class PieceInput:
         return cls(
             filename=filename, start_distance=float(start), end_distance=float(end), name=name
         )
+
+    def __post_init__(self):
+        if self.start_distance >= self.end_distance:
+            raise ValueError(
+                "Start distance must be less than end distance. "
+                f"Got {self.start_distance} -> {self.end_distance}"
+            )
