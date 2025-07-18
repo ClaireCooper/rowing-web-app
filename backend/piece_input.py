@@ -22,8 +22,11 @@ class PieceInput:
         )
 
     def __post_init__(self):
+        if self.start_distance < 0:
+            raise ValueError(f"Start distance must not be negative. Got {self.start_distance}.")
+
         if self.start_distance >= self.end_distance:
             raise ValueError(
                 "Start distance must be less than end distance. "
-                f"Got {self.start_distance} -> {self.end_distance}"
+                f"Got {self.start_distance} -> {self.end_distance}."
             )

@@ -56,3 +56,10 @@ def test_piece_input_raises_value_error_with_start_greater_than_end_distance():
             start_distance=2000.0,
             end_distance=1500.0,
         )
+
+
+def test_piece_input_raises_value_error_with_negative_distances():
+    with pytest.raises(ValueError, match="-500.0"):
+        PieceInput(
+            name="BB BR 2030", filename="tmp2240.xlsx", start_distance=-500.0, end_distance=1000.0
+        )
