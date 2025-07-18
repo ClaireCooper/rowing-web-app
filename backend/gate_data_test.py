@@ -477,3 +477,16 @@ def test_trim_to_distance_gate_data(gate_data: GateData):
         name=gate_data.name + " (10m-50m)",
     )
     GateData.assert_equal(expected_gate_data, trimmed_gate_data)
+
+
+def test_trim_to_distance_succeeds_when_less_than_one_meter_past_end_of_piece(
+    gate_data: GateData,
+):
+    gate_data.trim_to_distance(start_distance=10.0, end_distance=60.0)
+
+
+def test_trim_to_distance_raises_value_error_when_more_than_one_meter_past_end_of_piece(
+    gate_data: GateData,
+):
+    with pytest.raises(ValueError, match=r"(E|e)nd distance.*59\.3m.*61m"):
+        gate_data.trim_to_distance(start_distance=10.0, end_distance=61.0)

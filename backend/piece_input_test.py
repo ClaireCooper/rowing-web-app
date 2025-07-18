@@ -39,7 +39,7 @@ def test_piece_input_from_string(string: str, expected: PieceInput):
 
 
 def test_piece_input_raises_value_error_with_equal_start_and_end_distance():
-    with pytest.raises(ValueError, match="1000.0 -> 1000.0"):
+    with pytest.raises(ValueError, match="1000m -> 1000m"):
         PieceInput(
             name="BB BR 2028",
             filename="tmp8848.xlsx",
@@ -49,7 +49,7 @@ def test_piece_input_raises_value_error_with_equal_start_and_end_distance():
 
 
 def test_piece_input_raises_value_error_with_start_greater_than_end_distance():
-    with pytest.raises(ValueError, match="2000.0 -> 1500.0"):
+    with pytest.raises(ValueError, match="2000m -> 1500m"):
         PieceInput(
             name="BB BR 2029",
             filename="tmp4482.xlsx",
@@ -59,7 +59,7 @@ def test_piece_input_raises_value_error_with_start_greater_than_end_distance():
 
 
 def test_piece_input_raises_value_error_with_negative_distances():
-    with pytest.raises(ValueError, match="-500.0"):
+    with pytest.raises(ValueError, match="-500m"):
         PieceInput(
             name="BB BR 2030", filename="tmp2240.xlsx", start_distance=-500.0, end_distance=1000.0
         )
