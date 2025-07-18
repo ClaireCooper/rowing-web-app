@@ -11,6 +11,10 @@ class PieceStats:
     distance: float
     duration: float
 
+    def __post_init__(self) -> None:
+        if self.num_strokes < 1.0:
+            raise ValueError("Piece too short to calculate statistics.")
+
     @classmethod
     def assert_equal(cls, expected: Self, actual: Self) -> None:
         assert np.isclose(expected.num_strokes, actual.num_strokes, atol=0.01)

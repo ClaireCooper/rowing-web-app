@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from .gate_data import GateData
 from .piece_stats import PieceStats
@@ -22,3 +23,13 @@ def test_split(piece_stats: PieceStats):
 
 def test_distance_per_stroke(piece_stats: PieceStats):
     assert np.isclose(10.04, piece_stats.distance_per_stroke, atol=0.01)
+
+
+def test_piece_stats_raises_value_error_with_less_than_one_stroke():
+    with pytest.raises(ValueError, match="short"):
+        PieceStats(
+            num_strokes=0.99,
+            avg_power=195,
+            distance=9.98,
+            duration=1.8,
+        )

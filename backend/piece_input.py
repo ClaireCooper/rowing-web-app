@@ -10,6 +10,16 @@ class PieceInput:
     start_distance: float
     end_distance: float
 
+    def __post_init__(self) -> None:
+        if self.start_distance < 0:
+            raise ValueError(f"Start distance must not be negative. Got {self.start_distance}.")
+
+        if self.start_distance >= self.end_distance:
+            raise ValueError(
+                "Start distance must be less than end distance. "
+                f"Got {self.start_distance} -> {self.end_distance}."
+            )
+
     @classmethod
     def from_str(cls, string: str) -> Self:
         *filename_parts, distance_range = string.split(":")
@@ -20,13 +30,3 @@ class PieceInput:
         return cls(
             filename=filename, start_distance=float(start), end_distance=float(end), name=name
         )
-
-    def __post_init__(self):
-        if self.start_distance < 0:
-            raise ValueError(f"Start distance must not be negative. Got {self.start_distance}.")
-
-        if self.start_distance >= self.end_distance:
-            raise ValueError(
-                "Start distance must be less than end distance. "
-                f"Got {self.start_distance} -> {self.end_distance}."
-            )

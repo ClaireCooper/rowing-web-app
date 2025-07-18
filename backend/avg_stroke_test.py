@@ -161,3 +161,12 @@ def test_generate_figure(avg_stroke: AvgStroke):
     assert fig.axes[2].get_ylabel() == "Speed (m/s)"
     assert fig.axes[3].get_xlabel() == "Normalized Time (%)"
     assert fig.axes[3].get_ylabel() == ""
+
+
+def test_empty_avg_stroke_raises_value_error():
+    with pytest.raises(ValueError, match="short"):
+        AvgStroke(
+            df=pd.DataFrame(),  # type: ignore
+            duration=0.0,
+            name="Stroke",
+        )

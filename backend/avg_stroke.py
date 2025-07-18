@@ -28,6 +28,10 @@ class AvgStroke:
     duration: float
     name: str
 
+    def __post_init__(self) -> None:
+        if len(self.df) == 0:
+            raise ValueError("Focus range too short to generate graphs.")
+
     @classmethod
     def assert_equal(cls, expected: Self, actual: Self) -> None:
         pd.testing.assert_frame_equal(expected.df, actual.df)
