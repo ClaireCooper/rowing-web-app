@@ -21,6 +21,12 @@ def test_multiple_columns_table_row_to_tex():
     assert expected == row.to_tex().strip()
 
 
+def test_table_row_to_tex_replaces_nan_with_question_mark():
+    row = TableRow(name="500m split (m:ss)", values=["1:24.3", "NaN", "nan", "Man"])
+    expected = r"500m split (m:ss) & 1:24.3 & ??? & ??? & Man \\"
+    assert expected == row.to_tex().strip()
+
+
 def test_add_full_piece_rows(empty_table: Table):
     table = empty_table
     expected_table = Table(

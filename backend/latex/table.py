@@ -1,5 +1,6 @@
 import dataclasses
 from dataclasses import dataclass, field
+import re
 import textwrap
 from typing import ClassVar
 
@@ -11,8 +12,11 @@ class TableRow:
     name: Latex
     values: list[Latex]
 
-    def to_tex(self) -> Latex:
-        return " & ".join([self.name] + self.values) + r" \\"
+    def to_tex(self, *, replace_nan: bool = True) -> Latex:
+        values = self.values
+        if replace_nan:
+            values = [re.sub("nan", "???", value, flags=re.IGNORECASE) for value in values]
+        return " & ".join([self.name] + values) + r" \\"
 
 
 @dataclass
