@@ -528,6 +528,14 @@ def test_raises_parser_error_when_missing_aperiodic_and_periodic_sections(corrup
     test_file = os.path.join(corrupt_test_folder, "test_no_periodic_nor_aperiodic.xlsx")
     with pytest.raises(
         pd.errors.ParserError,
-        match=r"Missing sections: 'Aperiodic', 'Periodic.*'missing_sections.xlsx'",
+        match=r"Missing sections: 'Aperiodic', 'Periodic.*'missing_sections.xlsx'.",
     ):
         GateData.load_xlsx(test_file, "missing_sections")
+
+
+def test_raises_parser_error_when_missing_equals(corrupt_test_folder: str):
+    test_file = os.path.join(corrupt_test_folder, "test_missing =====.xlsx")
+    with pytest.raises(
+        pd.errors.ParserError, match=r"Missing ===== between sections.*'missing =.xlsx'."
+    ):
+        GateData.load_xlsx(test_file, "missing =")

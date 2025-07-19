@@ -216,6 +216,8 @@ class GateData:
             )
         text = df.to_csv(header=False, index=False)
         _, *sections = re.split(r"^=====,", text, flags=re.MULTILINE)
+        if len(sections) <= 1:
+            raise pd.errors.ParserError(f"Missing ===== between sections in '{name}.xlsx'.")
 
         data = {}
         for section in sections:
@@ -235,7 +237,7 @@ class GateData:
             raise pd.errors.ParserError(
                 f"Missing section{'s:' if len(missing_sections) > 1 else ''} "
                 f"{', '.join(f"'{section.title()}'" for section in sorted(missing_sections))}"
-                f" from '{name}.xlsx'"
+                f" from '{name}.xlsx'. The format may be incorrect."
             )
 
         return cls(
