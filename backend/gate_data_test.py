@@ -548,3 +548,40 @@ def test_no_errors_with_extra_rows(corrupt_test_folder: str, gate_data: GateData
     test_file = os.path.join(corrupt_test_folder, "test_extra_rows.xlsx")
     gate_data = GateData.load_xlsx(test_file, "test_extended (2m-62m)")
     GateData.assert_equal(expected_gate_data, gate_data)
+
+
+@pytest.mark.parametrize(
+    "basename,column_name,periodic",
+    [
+        ("test_missing_distance.xlsx", "Distance", True),
+        ("test_missing_normalized_time.xlsx", "NormalizedTime", True),
+        ("test_missing_power.xlsx", "AveragePower", False),
+        ("test_missing_accel.xlsx", "Accel", True),
+        ("test_missing_time.xlsx", "Time", False),
+    ],
+)
+def test_missing_column_raises_attribute_error_when_loading(
+    corrupt_test_folder: str, basename: str, column_name: str, periodic: bool
+):
+    filepath = os.path.join(corrupt_test_folder, basename)
+
+    with pytest.raises(
+        AttributeError,
+        match=f"Missing column '{column_name}'.*"
+        f"{'Periodic' if periodic else 'Aperiodic'}.*'{basename}'",
+    ):
+        GateData.load_xlsx(filepath=filepath)
+
+
+def test_missing_columns_raise_attribute_error_when_loading(
+    corrupt_test_folder: str,
+):
+    filepath = os.path.join(corrupt_test_folder, "test_missing_gate_angles.xlsx")
+
+    with pytest.raises(
+        AttributeError,
+        match="Missing columns: 'GateAngle_1', 'GateAngle_2', 'GateAngle_3', 'GateAngle_4', "
+        "'GateAngle_5', 'GateAngle_6'.*"
+        "Periodic.*'test_missing_gate_angles.xlsx'",
+    ):
+        GateData.load_xlsx(filepath=filepath)

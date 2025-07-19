@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import inspect
 import io
 import os.path
 import re
@@ -24,28 +25,9 @@ class PeriodicSchema:
     GateAngle_6: float
     GateAngle_7: float
     GateAngle_8: float
-    GateForceX_1: float
-    GateForceX_2: float
-    GateForceX_3: float
-    GateForceX_4: float
-    GateForceX_5: float
-    GateForceX_6: float
-    GateForceX_7: float
-    GateForceX_8: float
-    GateAngleVel_1: float
-    GateAngleVel_2: float
-    GateAngleVel_3: float
-    GateAngleVel_4: float
-    GateAngleVel_5: float
-    GateAngleVel_6: float
-    GateAngleVel_7: float
-    GateAngleVel_8: float
     Speed: float
     Distance: float
     Accel: float
-    RollAngle: float
-    PitchAngle: float
-    YawAngle: float
     NormalizedTime: float
 
 
@@ -55,138 +37,6 @@ class PeriodicSchemaWithStrokeIds(PeriodicSchema):
 
 class AperiodicSchema:
     Time: int
-    SwivelPower_1: int
-    SwivelPower_2: int
-    SwivelPower_3: int
-    SwivelPower_4: int
-    SwivelPower_5: int
-    SwivelPower_6: int
-    SwivelPower_7: int
-    SwivelPower_8: int
-    MinAngle_1: float
-    MinAngle_2: float
-    MinAngle_3: float
-    MinAngle_4: float
-    MinAngle_5: float
-    MinAngle_6: float
-    MinAngle_7: float
-    MinAngle_8: float
-    CatchSlip_1: float
-    CatchSlip_2: float
-    CatchSlip_3: float
-    CatchSlip_4: float
-    CatchSlip_5: float
-    CatchSlip_6: float
-    CatchSlip_7: float
-    CatchSlip_8: float
-    MaxAngle_1: float
-    MaxAngle_2: float
-    MaxAngle_3: float
-    MaxAngle_4: float
-    MaxAngle_5: float
-    MaxAngle_6: float
-    MaxAngle_7: float
-    MaxAngle_8: float
-    FinishSlip_1: float
-    FinishSlip_2: float
-    FinishSlip_3: float
-    FinishSlip_4: float
-    FinishSlip_5: float
-    FinishSlip_6: float
-    FinishSlip_7: float
-    FinishSlip_8: float
-    DriveStartT_1: int
-    DriveStartT_2: int
-    DriveStartT_3: int
-    DriveStartT_4: int
-    DriveStartT_5: int
-    DriveStartT_6: int
-    DriveStartT_7: int
-    DriveStartT_8: int
-    RowerSwivelPower_1: int
-    RowerSwivelPower_2: int
-    RowerSwivelPower_3: int
-    RowerSwivelPower_4: int
-    RowerSwivelPower_5: int
-    RowerSwivelPower_6: int
-    RowerSwivelPower_7: int
-    RowerSwivelPower_8: int
-    DriveTime_1: float
-    DriveTime_2: float
-    DriveTime_3: float
-    DriveTime_4: float
-    DriveTime_5: float
-    DriveTime_6: float
-    DriveTime_7: float
-    DriveTime_8: float
-    RecoveryTime_1: float
-    RecoveryTime_2: float
-    RecoveryTime_3: float
-    RecoveryTime_4: float
-    RecoveryTime_5: float
-    RecoveryTime_6: float
-    RecoveryTime_7: float
-    RecoveryTime_8: float
-    AngleMaxF_1: float
-    AngleMaxF_2: float
-    AngleMaxF_3: float
-    AngleMaxF_4: float
-    AngleMaxF_5: float
-    AngleMaxF_6: float
-    AngleMaxF_7: float
-    AngleMaxF_8: float
-    Angle0_7F_1: float
-    Angle0_7F_2: float
-    Angle0_7F_3: float
-    Angle0_7F_4: float
-    Angle0_7F_5: float
-    Angle0_7F_6: float
-    Angle0_7F_7: float
-    Angle0_7F_8: float
-    WorkPCQ1_1: float
-    WorkPCQ1_2: float
-    WorkPCQ1_3: float
-    WorkPCQ1_4: float
-    WorkPCQ1_5: float
-    WorkPCQ1_6: float
-    WorkPCQ1_7: float
-    WorkPCQ1_8: float
-    WorkPCQ2_1: float
-    WorkPCQ2_2: float
-    WorkPCQ2_3: float
-    WorkPCQ2_4: float
-    WorkPCQ2_5: float
-    WorkPCQ2_6: float
-    WorkPCQ2_7: float
-    WorkPCQ2_8: float
-    WorkPCQ3_1: float
-    WorkPCQ3_2: float
-    WorkPCQ3_3: float
-    WorkPCQ3_4: float
-    WorkPCQ3_5: float
-    WorkPCQ3_6: float
-    WorkPCQ3_7: float
-    WorkPCQ3_8: float
-    WorkPCQ4_1: float
-    WorkPCQ4_2: float
-    WorkPCQ4_3: float
-    WorkPCQ4_4: float
-    WorkPCQ4_5: float
-    WorkPCQ4_6: float
-    WorkPCQ4_7: float
-    WorkPCQ4_8: float
-    MaxForcePC_1: float
-    MaxForcePC_2: float
-    MaxForcePC_3: float
-    MaxForcePC_4: float
-    MaxForcePC_5: float
-    MaxForcePC_6: float
-    MaxForcePC_7: float
-    MaxForcePC_8: float
-    Rating: float
-    AvgBoatSpeed: float
-    StrokeNumber: int
-    DistPerStroke: float
     AveragePower: int
 
 
@@ -199,6 +49,20 @@ class GateData:
     name: str
     periodic: DataSet[PeriodicSchema]
     aperiodic: DataSet[AperiodicSchema]
+
+    def __post_init__(self) -> None:
+        for attr, schema in [("periodic", PeriodicSchema), ("aperiodic", AperiodicSchema)]:
+            expected_columns = inspect.get_annotations(schema).keys()
+            df = getattr(self, attr)
+            missing_columns = [column for column in expected_columns if column not in df.columns]
+            if missing_columns:
+                raise AttributeError(
+                    f"Missing column{'s:' if len(missing_columns) > 1 else ''} "
+                    f"{', '.join(f"'{column}'" for column in sorted(missing_columns))} "
+                    f"in {attr.title()} section of '{self.name}.xlsx'. The format may be incorrect."
+                )
+            df = df[expected_columns]
+            setattr(self, attr, df)
 
     @classmethod
     def load_xlsx(cls, filepath: str, name: None | str = None) -> Self:
@@ -238,7 +102,7 @@ class GateData:
         if missing_sections:
             raise pd.errors.ParserError(
                 f"Missing section{'s:' if len(missing_sections) > 1 else ''} "
-                f"{', '.join(f"'{section}'" for section in sorted(missing_sections))}"
+                f"{', '.join(f"'{section}'" for section in sorted(missing_sections))} "
                 f" from '{name}.xlsx'. The format may be incorrect."
             )
 
