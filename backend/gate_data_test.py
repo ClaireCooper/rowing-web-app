@@ -239,16 +239,16 @@ def test_renormalize_time():
 
     renormalized_df = GateData.renormalize_time(df)
     expected_df = pd.DataFrame(
-        columns=["RegularTime", "NormalizedTime"],
+        columns=["RegularTime", "NormalizedTime", "OriginalNormalizedTime"],
         data=[
-            [0.0, 50.0],
-            [10.0, 70.0],
-            [20.0, 95.0],
-            [30.0, 25.0],
-            [40.0, 45.0],
-            [50.0, 50.2],
-            [60.0, 0.0],
-            [70.0, 49.8],
+            [0.0, 50.0, -50.0],
+            [10.0, 70.0, -30.0],
+            [20.0, 95.0, -5.0],
+            [30.0, 25.0, 25.0],
+            [40.0, 45.0, 45.0],
+            [50.0, 50.2, -49.8],
+            [60.0, 0.0, 0.0],
+            [70.0, 49.8, 49.8],
         ],
     )
 
@@ -307,15 +307,15 @@ def test_renormalize_time_with_missing_values():
 
     renormalized_df = GateData.renormalize_time(df)
     expected_df = pd.DataFrame(
-        columns=["RegularTime", "NormalizedTime"],
+        columns=["RegularTime", "NormalizedTime", "OriginalNormalizedTime"],
         data=[
-            [0.0, 50.0],
-            [10.0, 70.0],
-            [20.0, 95.0],
-            [30.0, 25.0],
-            [40.0, 45.0],
-            [50.0, 50.2],
-            [60.0, 0.0],
+            [0.0, 50.0, -50.0],
+            [10.0, 70.0, -30.0],
+            [20.0, 95.0, -5.0],
+            [30.0, 25.0, 25.0],
+            [40.0, 45.0, 45.0],
+            [50.0, 50.2, -49.8],
+            [60.0, 0.0, 0.0],
         ],
     )
 
@@ -380,18 +380,25 @@ def test_clean_section():
         data=[
             [10, 1.3, 1.5, -49.6, 50.0],
             [10, 1.4, 1.6, -30.8, 60.0],
-            [10, 1.5, 1.7, 0, 75.0],
+            [10, 1.5, 1.7, 0.0, 75.0],
             [10, 1.6, 1.8, 29.3, 77.0],
         ],
     )
     clean_df = GateData.clean_section(df)
     expected_df = pd.DataFrame(
-        columns=["NumberStrokes", "Row0_8F_1", "Row0_8F_2", "NormalizedTime", "Distance"],
+        columns=[
+            "NumberStrokes",
+            "Row0_8F_1",
+            "Row0_8F_2",
+            "NormalizedTime",
+            "Distance",
+            "OriginalNormalizedTime",
+        ],
         data=[
-            [10, 1.3, 1.5, 50.4, 0.0],
-            [10, 1.4, 1.6, 69.2, 10.0],
-            [10, 1.5, 1.7, 0, 25.0],
-            [10, 1.6, 1.8, 29.3, 27.0],
+            [10, 1.3, 1.5, 50.4, 0.0, -49.6],
+            [10, 1.4, 1.6, 69.2, 10.0, -30.8],
+            [10, 1.5, 1.7, 0.0, 25.0, 0.0],
+            [10, 1.6, 1.8, 29.3, 27.0, 29.3],
         ],
     )
     pd.testing.assert_frame_equal(expected_df, clean_df)
@@ -585,3 +592,23 @@ def test_missing_columns_raise_attribute_error_when_loading(
         "Periodic.*'test_missing_gate_angles.xlsx'",
     ):
         GateData.load_xlsx(filepath=filepath)
+
+
+def test_normalized_times_below_range_raises_value_error(corrupt_test_folder: str):
+    filepath = os.path.join(corrupt_test_folder, "test_normalized_time_below_range.xlsx")
+
+    with pytest.raises(
+        ValueError,
+        match="Out of bounds.*'NormalizedTime'.*'Periodic'.*'below.xlsx'.",
+    ):
+        GateData.load_xlsx(filepath=filepath, name="below")
+
+
+def test_normalized_times_above_range_raises_value_error(corrupt_test_folder: str):
+    filepath = os.path.join(corrupt_test_folder, "test_normalized_time_above_range.xlsx")
+
+    with pytest.raises(
+        ValueError,
+        match="Out of bounds.*'NormalizedTime'.*'Periodic'.*'above.xlsx'.",
+    ):
+        GateData.load_xlsx(filepath=filepath, name="above")

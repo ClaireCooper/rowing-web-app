@@ -51,6 +51,16 @@ class GateData:
     aperiodic: DataSet[AperiodicSchema]
 
     def __post_init__(self) -> None:
+        if "OriginalNormalizedTime" in self.periodic.columns and np.any(
+            (self.periodic.OriginalNormalizedTime < -50)
+            | (self.periodic.OriginalNormalizedTime > 50)
+        ):
+            raise ValueError(
+                "Out of bounds values found in 'NormalizedTime' column "
+                f"in section 'Periodic' of '{self.name}.xlsx'. "
+                "NormalizedTime must be between -50 and 50."
+            )
+
         for attr, schema in [("periodic", PeriodicSchema), ("aperiodic", AperiodicSchema)]:
             expected_columns = inspect.get_annotations(schema).keys()
             df = getattr(self, attr)
@@ -157,6 +167,7 @@ class GateData:
     def renormalize_time(cls, df: pd.DataFrame) -> pd.DataFrame:
         """Update the `NormalizedTime` column to be in range [0, 100]."""
         if "NormalizedTime" in df.columns:
+            df["OriginalNormalizedTime"] = df.NormalizedTime
             df.loc[df.NormalizedTime < 0, "NormalizedTime"] += 100
             df = df.dropna(subset="NormalizedTime")
         return df
