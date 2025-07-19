@@ -506,3 +506,28 @@ def test_raises_parser_error_when_corrupt_xlsx(test_path: str):
     test_df.to_csv(temp_name)
     with pytest.raises(pd.errors.ParserError, match=rf"Excel.*{os.path.basename(temp_name)}"):
         GateData.load_xlsx(temp_name)
+
+
+def test_raises_parser_error_when_missing_periodic_section(corrupt_test_folder: str):
+    test_file = os.path.join(corrupt_test_folder, "test_no_periodic.xlsx")
+    with pytest.raises(
+        pd.errors.ParserError, match=r"Missing section 'Periodic'.*'missing_periodic.xlsx'"
+    ):
+        GateData.load_xlsx(test_file, "missing_periodic")
+
+
+def test_raises_parser_error_when_missing_aperiodic_section(corrupt_test_folder: str):
+    test_file = os.path.join(corrupt_test_folder, "test_no_aperiodic.xlsx")
+    with pytest.raises(
+        pd.errors.ParserError, match=r"Missing section 'Aperiodic'.*'missing_aperiodic.xlsx'"
+    ):
+        GateData.load_xlsx(test_file, "missing_aperiodic")
+
+
+def test_raises_parser_error_when_missing_aperiodic_and_periodic_sections(corrupt_test_folder: str):
+    test_file = os.path.join(corrupt_test_folder, "test_no_periodic_nor_aperiodic.xlsx")
+    with pytest.raises(
+        pd.errors.ParserError,
+        match=r"Missing sections: 'Aperiodic', 'Periodic.*'missing_sections.xlsx'",
+    ):
+        GateData.load_xlsx(test_file, "missing_sections")

@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import inspect
 import io
 import os.path
 import re
@@ -226,6 +227,17 @@ class GateData:
                     data[title] = df
 
         clean_data = {title.lower(): cls.clean_section(section) for title, section in data.items()}
+
+        expected_sections = set(inspect.signature(cls).parameters.keys())
+        expected_sections.remove("name")
+        missing_sections = expected_sections.difference(clean_data.keys())
+        if missing_sections:
+            raise pd.errors.ParserError(
+                f"Missing section{'s:' if len(missing_sections) > 1 else ''} "
+                f"{', '.join(f"'{section.title()}'" for section in sorted(missing_sections))}"
+                f" from '{name}.xlsx'"
+            )
+
         return cls(
             **clean_data,  # type: ignore
             name=name,

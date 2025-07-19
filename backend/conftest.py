@@ -16,6 +16,11 @@ def test_folder() -> str:
 
 
 @pytest.fixture
+def corrupt_test_folder(test_folder: str) -> str:
+    return os.path.join(test_folder, "corrupt")
+
+
+@pytest.fixture
 def test_path(test_folder: str) -> str:
     return os.path.join(test_folder, "test.xlsx")
 
