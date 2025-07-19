@@ -540,3 +540,11 @@ def test_raises_parser_error_when_missing_equals(corrupt_test_folder: str):
         pd.errors.ParserError, match=r"Missing ===== between sections.*'missing =.xlsx'."
     ):
         GateData.load_xlsx(test_file, "missing =")
+
+
+def test_no_errors_with_extra_rows(corrupt_test_folder: str, gate_data: GateData):
+    expected_gate_data = gate_data
+
+    test_file = os.path.join(corrupt_test_folder, "test_extra_rows.xlsx")
+    gate_data = GateData.load_xlsx(test_file, "test_extended (2m-62m)")
+    GateData.assert_equal(expected_gate_data, gate_data)

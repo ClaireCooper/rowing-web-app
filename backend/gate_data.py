@@ -213,6 +213,7 @@ class GateData:
             raise pd.errors.ParserError(
                 f"Failed to read Excel file '{name}.xlsx'. Please try a different file."
             )
+        df = df.dropna(axis="index", how="all")
         text = df.to_csv(header=False, index=False)
         _, *sections = re.split(r"^=====,", text, flags=re.MULTILINE)
         if len(sections) <= 1:
