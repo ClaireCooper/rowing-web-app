@@ -61,7 +61,7 @@ class GateData:
                 "NormalizedTime must be between -50 and 50."
             )
 
-        for attr, schema in [("periodic", PeriodicSchema), ("aperiodic", AperiodicSchema)]:
+        for attr, schema in [("aperiodic", AperiodicSchema), ("periodic", PeriodicSchema)]:
             expected_columns = inspect.get_annotations(schema).keys()
             df = getattr(self, attr)
             missing_columns = [column for column in expected_columns if column not in df.columns]
@@ -73,6 +73,14 @@ class GateData:
                 )
             df = df[expected_columns]
             setattr(self, attr, df)
+
+            differences = df.Time.iloc[1:].values - df.Time.iloc[:-1].values
+            if np.any(differences <= 0):
+                raise ValueError(
+                    "Invalid values found in 'Time' column in section "
+                    f"'{attr.title()}' of '{self.name}.xlsx'. "
+                    "Values must be increasing."
+                )
 
     @classmethod
     def load_xlsx(cls, filepath: str, name: None | str = None) -> Self:

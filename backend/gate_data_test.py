@@ -612,3 +612,21 @@ def test_normalized_times_above_range_raises_value_error(corrupt_test_folder: st
         match="Out of bounds.*'NormalizedTime'.*'Periodic'.*'above.xlsx'.",
     ):
         GateData.load_xlsx(filepath=filepath, name="above")
+
+
+def test_periodic_times_not_increasing_raises_value_error(corrupt_test_folder: str):
+    filepath = os.path.join(corrupt_test_folder, "test_time_periodic_non_increasing.xlsx")
+
+    with pytest.raises(
+        ValueError, match="Invalid .* 'Time' .* 'Periodic' .* 'non increasing.xlsx'.* increasing"
+    ):
+        GateData.load_xlsx(filepath, name="non increasing")
+
+
+def test_aperiodic_times_not_increasing_raises_value_error(corrupt_test_folder: str):
+    filepath = os.path.join(corrupt_test_folder, "test_time_aperiodic_non_increasing.xlsx")
+
+    with pytest.raises(
+        ValueError, match="Invalid .* 'Time' .* 'Aperiodic' .* 'non increasing.xlsx'.* increasing"
+    ):
+        GateData.load_xlsx(filepath, name="non increasing")
