@@ -515,38 +515,102 @@ def test_raises_parser_error_when_corrupt_xlsx(test_path: str):
         GateData.load_xlsx(temp_name)
 
 
-def test_raises_parser_error_when_missing_periodic_section(corrupt_test_folder: str):
-    test_file = os.path.join(corrupt_test_folder, "test_no_periodic.xlsx")
-    with pytest.raises(
-        pd.errors.ParserError, match=r"Missing section 'Periodic'.*'missing_periodic.xlsx'"
-    ):
-        GateData.load_xlsx(test_file, "missing_periodic")
+@pytest.mark.parametrize(
+    "basename,name,error_type,pattern",
+    [
+        (
+            "test_no_periodic",
+            "missing_periodic",
+            pd.errors.ParserError,
+            r"Missing section 'Periodic'.*'missing_periodic.xlsx'",
+        ),
+        (
+            "test_no_aperiodic",
+            "missing_aperiodic",
+            pd.errors.ParserError,
+            r"Missing section 'Aperiodic \(0x800A\)'.*'missing_aperiodic.xlsx'",
+        ),
+        (
+            "test_no_periodic_nor_aperiodic",
+            "missing_sections",
+            pd.errors.ParserError,
+            r"Missing sections: 'Aperiodic \(0x800A\)', 'Periodic.*'missing_sections.xlsx'.",
+        ),
+        (
+            "test_missing =====",
+            "missing =",
+            pd.errors.ParserError,
+            r"Missing ===== between sections.*'missing =.xlsx'.",
+        ),
+        *[
+            (
+                basename,
+                basename,
+                AttributeError,
+                rf"Missing column '{column_name}'.*"
+                rf"{'Periodic' if periodic else 'Aperiodic'}.*'{basename}.xlsx'",
+            )
+            for basename, column_name, periodic in [
+                ("test_missing_distance", "Distance", True),
+                ("test_missing_normalized_time", "NormalizedTime", True),
+                ("test_missing_power", "AveragePower", False),
+                ("test_missing_accel", "Accel", True),
+                ("test_missing_time", "Time", False),
+            ]
+        ],
+        (
+            "test_missing_gate_angles",
+            "missing_gate_angles",
+            AttributeError,
+            r"Missing columns: 'GateAngle_1', 'GateAngle_2', 'GateAngle_3', 'GateAngle_4', "
+            r"'GateAngle_5', 'GateAngle_6'.*"
+            r"Periodic.*'missing_gate_angles.xlsx'",
+        ),
+        (
+            "test_normalized_time_below_range",
+            "below",
+            ValueError,
+            r"Out of bounds.*'NormalizedTime'.*'Periodic'.*'below.xlsx'.",
+        ),
+        (
+            "test_normalized_time_above_range",
+            "above",
+            ValueError,
+            r"Out of bounds.*'NormalizedTime'.*'Periodic'.*'above.xlsx'.",
+        ),
+        (
+            "test_time_periodic_non_increasing",
+            "non increasing",
+            ValueError,
+            r"Invalid .* 'Time' .* 'Periodic' .* 'non increasing.xlsx'.* increasing",
+        ),
+        (
+            "test_time_aperiodic_non_increasing",
+            "non increasing",
+            ValueError,
+            r"Invalid .* 'Time' .* 'Aperiodic' .* 'non increasing.xlsx'.* increasing",
+        ),
+        (
+            "test_aperiodic_invalid_types",
+            "invalid_type",
+            ValueError,
+            r"Invalid data .*'Time' .* 'Aperiodic' .* 'invalid_type.xlsx'.*integers",
+        ),
+        (
+            "test_periodic_invalid_types",
+            "invalid_type",
+            ValueError,
+            r"Invalid data .*'GateAngle_1' .* 'Periodic' .* 'invalid_type.xlsx'.*decimals",
+        ),
+    ],
+)
+def test_data_validation(
+    corrupt_test_folder: str, basename: str, name: str, error_type: type[Exception], pattern: str
+):
+    test_file = os.path.join(corrupt_test_folder, basename + ".xlsx")
 
-
-def test_raises_parser_error_when_missing_aperiodic_section(corrupt_test_folder: str):
-    test_file = os.path.join(corrupt_test_folder, "test_no_aperiodic.xlsx")
-    with pytest.raises(
-        pd.errors.ParserError,
-        match=r"Missing section 'Aperiodic \(0x800A\)'.*'missing_aperiodic.xlsx'",
-    ):
-        GateData.load_xlsx(test_file, "missing_aperiodic")
-
-
-def test_raises_parser_error_when_missing_aperiodic_and_periodic_sections(corrupt_test_folder: str):
-    test_file = os.path.join(corrupt_test_folder, "test_no_periodic_nor_aperiodic.xlsx")
-    with pytest.raises(
-        pd.errors.ParserError,
-        match=r"Missing sections: 'Aperiodic \(0x800A\)', 'Periodic.*'missing_sections.xlsx'.",
-    ):
-        GateData.load_xlsx(test_file, "missing_sections")
-
-
-def test_raises_parser_error_when_missing_equals(corrupt_test_folder: str):
-    test_file = os.path.join(corrupt_test_folder, "test_missing =====.xlsx")
-    with pytest.raises(
-        pd.errors.ParserError, match=r"Missing ===== between sections.*'missing =.xlsx'."
-    ):
-        GateData.load_xlsx(test_file, "missing =")
+    with pytest.raises(error_type, match=pattern):
+        GateData.load_xlsx(test_file, name)
 
 
 def test_no_errors_with_extra_rows(corrupt_test_folder: str, gate_data: GateData):
@@ -555,97 +619,3 @@ def test_no_errors_with_extra_rows(corrupt_test_folder: str, gate_data: GateData
     test_file = os.path.join(corrupt_test_folder, "test_extra_rows.xlsx")
     gate_data = GateData.load_xlsx(test_file, "test_extended (2m-62m)")
     GateData.assert_equal(expected_gate_data, gate_data)
-
-
-@pytest.mark.parametrize(
-    "basename,column_name,periodic",
-    [
-        ("test_missing_distance.xlsx", "Distance", True),
-        ("test_missing_normalized_time.xlsx", "NormalizedTime", True),
-        ("test_missing_power.xlsx", "AveragePower", False),
-        ("test_missing_accel.xlsx", "Accel", True),
-        ("test_missing_time.xlsx", "Time", False),
-    ],
-)
-def test_missing_column_raises_attribute_error_when_loading(
-    corrupt_test_folder: str, basename: str, column_name: str, periodic: bool
-):
-    filepath = os.path.join(corrupt_test_folder, basename)
-
-    with pytest.raises(
-        AttributeError,
-        match=f"Missing column '{column_name}'.*"
-        f"{'Periodic' if periodic else 'Aperiodic'}.*'{basename}'",
-    ):
-        GateData.load_xlsx(filepath=filepath)
-
-
-def test_missing_columns_raise_attribute_error_when_loading(
-    corrupt_test_folder: str,
-):
-    filepath = os.path.join(corrupt_test_folder, "test_missing_gate_angles.xlsx")
-
-    with pytest.raises(
-        AttributeError,
-        match="Missing columns: 'GateAngle_1', 'GateAngle_2', 'GateAngle_3', 'GateAngle_4', "
-        "'GateAngle_5', 'GateAngle_6'.*"
-        "Periodic.*'test_missing_gate_angles.xlsx'",
-    ):
-        GateData.load_xlsx(filepath=filepath)
-
-
-def test_normalized_times_below_range_raises_value_error(corrupt_test_folder: str):
-    filepath = os.path.join(corrupt_test_folder, "test_normalized_time_below_range.xlsx")
-
-    with pytest.raises(
-        ValueError,
-        match="Out of bounds.*'NormalizedTime'.*'Periodic'.*'below.xlsx'.",
-    ):
-        GateData.load_xlsx(filepath=filepath, name="below")
-
-
-def test_normalized_times_above_range_raises_value_error(corrupt_test_folder: str):
-    filepath = os.path.join(corrupt_test_folder, "test_normalized_time_above_range.xlsx")
-
-    with pytest.raises(
-        ValueError,
-        match="Out of bounds.*'NormalizedTime'.*'Periodic'.*'above.xlsx'.",
-    ):
-        GateData.load_xlsx(filepath=filepath, name="above")
-
-
-def test_periodic_times_not_increasing_raises_value_error(corrupt_test_folder: str):
-    filepath = os.path.join(corrupt_test_folder, "test_time_periodic_non_increasing.xlsx")
-
-    with pytest.raises(
-        ValueError, match="Invalid .* 'Time' .* 'Periodic' .* 'non increasing.xlsx'.* increasing"
-    ):
-        GateData.load_xlsx(filepath, name="non increasing")
-
-
-def test_aperiodic_times_not_increasing_raises_value_error(corrupt_test_folder: str):
-    filepath = os.path.join(corrupt_test_folder, "test_time_aperiodic_non_increasing.xlsx")
-
-    with pytest.raises(
-        ValueError, match="Invalid .* 'Time' .* 'Aperiodic' .* 'non increasing.xlsx'.* increasing"
-    ):
-        GateData.load_xlsx(filepath, name="non increasing")
-
-
-def test_aperiodic_invalid_data_type_raises_value_error(corrupt_test_folder: str):
-    filepath = os.path.join(corrupt_test_folder, "test_aperiodic_invalid_types.xlsx")
-
-    with pytest.raises(
-        ValueError, match="Invalid data .*'Time' .* 'Aperiodic' .* 'invalid_type.xlsx'.*integers"
-    ):
-        GateData.load_xlsx(filepath, name="invalid_type")
-
-
-def test_periodic_invalid_data_type_raises_value_error(corrupt_test_folder: str):
-    filepath = os.path.join(corrupt_test_folder, "test_periodic_invalid_types.xlsx")
-
-    with pytest.raises(
-        ValueError,
-        match="Invalid data .*'GateAngle_1' .* 'Periodic' .* 'invalid_type.xlsx'.*decimals",
-    ):
-        GateData.load_xlsx(filepath, name="invalid_type")
