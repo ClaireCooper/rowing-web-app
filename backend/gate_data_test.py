@@ -630,3 +630,22 @@ def test_aperiodic_times_not_increasing_raises_value_error(corrupt_test_folder: 
         ValueError, match="Invalid .* 'Time' .* 'Aperiodic' .* 'non increasing.xlsx'.* increasing"
     ):
         GateData.load_xlsx(filepath, name="non increasing")
+
+
+def test_aperiodic_invalid_data_type_raises_value_error(corrupt_test_folder: str):
+    filepath = os.path.join(corrupt_test_folder, "test_aperiodic_invalid_types.xlsx")
+
+    with pytest.raises(
+        ValueError, match="Invalid data .*'Time' .* 'Aperiodic' .* 'invalid_type.xlsx'.*integers"
+    ):
+        GateData.load_xlsx(filepath, name="invalid_type")
+
+
+def test_periodic_invalid_data_type_raises_value_error(corrupt_test_folder: str):
+    filepath = os.path.join(corrupt_test_folder, "test_periodic_invalid_types.xlsx")
+
+    with pytest.raises(
+        ValueError,
+        match="Invalid data .*'GateAngle_1' .* 'Periodic' .* 'invalid_type.xlsx'.*decimals",
+    ):
+        GateData.load_xlsx(filepath, name="invalid_type")

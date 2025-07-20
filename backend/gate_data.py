@@ -8,6 +8,7 @@ from typing import Annotated, Self
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
+from pandas.core.dtypes.common import is_integer_dtype, is_numeric_dtype
 from scipy.interpolate import CubicSpline
 from strictly_typed_pandas import DataSet
 
@@ -62,7 +63,8 @@ class GateData:
             )
 
         for attr, schema in [("aperiodic", AperiodicSchema), ("periodic", PeriodicSchema)]:
-            expected_columns = inspect.get_annotations(schema).keys()
+            annotations = inspect.get_annotations(schema)
+            expected_columns = annotations.keys()
             df = getattr(self, attr)
             missing_columns = [column for column in expected_columns if column not in df.columns]
             if missing_columns:
@@ -72,6 +74,22 @@ class GateData:
                     f"in {attr.title()} section of '{self.name}.xlsx'. The format may be incorrect."
                 )
             df = df[expected_columns]
+
+            for column, data_type in annotations.items():
+                missing_type = None
+                match data_type:
+                    case t if t is int:
+                        if not is_integer_dtype(df[column]):
+                            missing_type = "integers"
+                    case t if t is float:
+                        if not is_numeric_dtype(df[column]):
+                            missing_type = "decimals"
+                if missing_type is not None:
+                    raise ValueError(
+                        f"Invalid data in '{column}' column in '{attr.title()}' "
+                        f"section of '{self.name}.xlsx'. "
+                        f"All values in the '{column}' column should be {missing_type}."
+                    )
             setattr(self, attr, df)
 
             differences = df.Time.iloc[1:].values - df.Time.iloc[:-1].values
