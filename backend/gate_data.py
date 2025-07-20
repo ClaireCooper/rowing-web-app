@@ -38,7 +38,7 @@ class PeriodicSchemaWithStrokeIds(PeriodicSchema):
 
 class AperiodicSchema:
     Time: int
-    AveragePower: int
+    AveragePower: float
 
 
 class PeriodicSchemaWithStrokeIdsAndAvgGateAngles(PeriodicSchemaWithStrokeIds):
@@ -74,6 +74,7 @@ class GateData:
                     f"in {attr.title()} section of '{self.name}.xlsx'. The format may be incorrect."
                 )
             df = df[expected_columns]
+            df = df.dropna(how="any", axis="index")
 
             for column, data_type in annotations.items():
                 missing_type = None
