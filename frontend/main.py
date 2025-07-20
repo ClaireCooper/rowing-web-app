@@ -32,11 +32,11 @@ def main():
 
             # Validate distances
             if start_distance1 >= end_distance1:
-                flash("Dataset 1: End distance must be greater than start distance.", "error")
+                flash("Piece 1: End distance must be greater than start distance.", "error")
                 return redirect(url_for(".main"))
 
             if start_distance2 >= end_distance2:
-                flash("Dataset 2: End distance must be greater than start distance.", "error")
+                flash("Piece 2: End distance must be greater than start distance.", "error")
                 return redirect(url_for(".main"))
 
             # Handle file uploads
