@@ -1,6 +1,8 @@
 import argparse
 import webbrowser
 
+from debug import dbg
+
 from backend import make_report
 from backend.piece_input import PieceInput
 
@@ -17,6 +19,7 @@ def main(args: argparse.Namespace) -> None:
     piece_inputs: list[PieceInput] = args.pieces
     display: bool = args.display
     report_filename = make_report(piece_inputs)
+    dbg([report_filename, *range(100)])
     print(repr(report_filename))
     if display:
         webbrowser.open(report_filename)

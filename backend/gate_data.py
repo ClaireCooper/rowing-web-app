@@ -8,7 +8,7 @@ from typing import Annotated, Self
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
-from pandas.core.dtypes.common import is_integer_dtype, is_numeric_dtype
+from pandas.core.dtypes.common import is_float_dtype, is_integer_dtype, is_numeric_dtype
 from scipy.interpolate import CubicSpline
 from strictly_typed_pandas import DataSet
 
@@ -84,6 +84,8 @@ class GateData:
                     case t if t is float:
                         if not is_numeric_dtype(df[column]):
                             missing_type = "decimals"
+                        elif not is_float_dtype(df[column]):
+                            df = df.assign(**{column: df[column].astype(float)})
                 if missing_type is not None:
                     raise ValueError(
                         f"Invalid data in '{column}' column in '{attr.title()}' "

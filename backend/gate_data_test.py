@@ -619,3 +619,14 @@ def test_no_errors_with_extra_rows(corrupt_test_folder: str, gate_data: GateData
     test_file = os.path.join(corrupt_test_folder, "test_extra_rows.xlsx")
     gate_data = GateData.load_xlsx(test_file, "test_extended (2m-62m)")
     GateData.assert_equal(expected_gate_data, gate_data)
+
+
+def test_column_cast_to_float(corrupt_test_folder: str, gate_data: GateData):
+    expected_gate_data = gate_data
+    expected_gate_data.periodic["NormalizedTime"] = (
+        expected_gate_data.periodic.NormalizedTime.astype(int).astype(float)
+    )
+
+    test_file = os.path.join(corrupt_test_folder, "test_int_normalized_time.xlsx")
+    gate_data = GateData.load_xlsx(test_file, "test_extended (2m-62m)")
+    GateData.assert_equal(expected_gate_data, gate_data)
