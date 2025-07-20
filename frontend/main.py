@@ -62,13 +62,17 @@ def main():
             file2.save(filepath2)
 
             try:
+                name1, _ = os.path.splitext(os.path.basename(filename1))
+                name2, _ = os.path.splitext(os.path.basename(filename2))
                 piece_inputs = [
                     PieceInput(
+                        name=name1,
                         filename=filepath1,
                         start_distance=start_distance1,
                         end_distance=end_distance1,
                     ),
                     PieceInput(
+                        name=name2,
                         filename=filepath2,
                         start_distance=start_distance2,
                         end_distance=end_distance2,
