@@ -61,6 +61,10 @@
                       <div class="invalid-feedback">
                         Please select a valid .xlsx file.
                       </div>
+                      <small id="File1HelpBlock" class="form-text text-muted">
+                        Select the Excel file for the first piece that you
+                        exported from PowerLine.
+                      </small>
                     </div>
 
                     <!-- Start Distance 1 -->
@@ -68,17 +72,30 @@
                       <label for="startDistance1" class="form-label"
                         >Start Distance</label
                       >
-                      <input
-                        type="number"
-                        class="form-control"
-                        id="startDistance1"
-                        name="startDistance1"
-                        step="0.01"
-                        required
-                      />
+                      <div class="input-group">
+                        <input
+                          type="number"
+                          class="form-control"
+                          id="startDistance1"
+                          name="startDistance1"
+                          step="0.01"
+                          required
+                        />
+                        <div class="input-group-append">
+                          <span class="input-group-text">m</span>
+                        </div>
+                      </div>
                       <div class="invalid-feedback">
                         Please enter a valid start distance.
                       </div>
+                      <small
+                        id="StartDistance1HelpBlock"
+                        class="form-text text-muted"
+                      >
+                        Enter the distance into the whole piece to start the
+                        focus section from. e.g. for the third 500m enter
+                        "1000".
+                      </small>
                     </div>
 
                     <!-- End Distance 1 -->
@@ -86,18 +103,31 @@
                       <label for="endDistance1" class="form-label"
                         >End Distance</label
                       >
-                      <input
-                        type="number"
-                        class="form-control"
-                        id="endDistance1"
-                        name="endDistance1"
-                        step="0.01"
-                        required
-                      />
+                      <div class="input-group">
+                        <input
+                          type="number"
+                          class="form-control"
+                          id="endDistance1"
+                          name="endDistance1"
+                          step="0.01"
+                          required
+                        />
+
+                        <div class="input-group-append">
+                          <span class="input-group-text">m</span>
+                        </div>
+                      </div>
                       <div class="invalid-feedback">
                         Please enter a valid end distance that is greater than
                         start distance.
                       </div>
+                      <small
+                        id="EndDistance1HelpBlock"
+                        class="form-text text-muted"
+                      >
+                        Enter the distance into the whole piece to end the focus
+                        section at. e.g. for the third 500m enter "1000".
+                      </small>
                     </div>
                   </div>
 
@@ -121,6 +151,10 @@
                       <div class="invalid-feedback">
                         Please select a valid .xlsx file.
                       </div>
+                      <small id="File2HelpBlock" class="form-text text-muted">
+                        Select the Excel file for the second piece that you
+                        exported from PowerLine.
+                      </small>
                     </div>
 
                     <!-- Start Distance 2 -->
@@ -128,17 +162,30 @@
                       <label for="startDistance2" class="form-label"
                         >Start Distance</label
                       >
-                      <input
-                        type="number"
-                        class="form-control"
-                        id="startDistance2"
-                        name="startDistance2"
-                        step="0.01"
-                        required
-                      />
+                      <div class="input-group">
+                        <input
+                          type="number"
+                          class="form-control"
+                          id="startDistance2"
+                          name="startDistance2"
+                          step="0.01"
+                          required
+                        />
+                        <div class="input-group-append">
+                          <span class="input-group-text">m</span>
+                        </div>
+                      </div>
                       <div class="invalid-feedback">
                         Please enter a valid start distance.
                       </div>
+                      <small
+                        id="StartDistance2HelpBlock"
+                        class="form-text text-muted"
+                      >
+                        Enter the distance into the whole piece to start the
+                        focus section from. e.g. for the third 500m enter
+                        "1000".
+                      </small>
                     </div>
 
                     <!-- End Distance 2 -->
@@ -146,18 +193,30 @@
                       <label for="endDistance2" class="form-label"
                         >End Distance</label
                       >
-                      <input
-                        type="number"
-                        class="form-control"
-                        id="endDistance2"
-                        name="endDistance2"
-                        step="0.01"
-                        required
-                      />
+                      <div class="input-group">
+                        <input
+                          type="number"
+                          class="form-control"
+                          id="endDistance2"
+                          name="endDistance2"
+                          step="0.01"
+                          required
+                        />
+                        <div class="input-group-append">
+                          <span class="input-group-text">m</span>
+                        </div>
+                      </div>
                       <div class="invalid-feedback">
                         Please enter a valid end distance that is greater than
                         start distance.
                       </div>
+                      <small
+                        id="EndDistance2HelpBlock"
+                        class="form-text text-muted"
+                      >
+                        Enter the distance into the whole piece to end the focus
+                        section at. e.g. for the third 500m enter "1000".
+                      </small>
                     </div>
                   </div>
                 </div>
@@ -252,12 +311,8 @@
 
               if (start >= end) {
                 endInput.classList.add("is-invalid");
-                endInput.nextElementSibling.textContent =
-                  "End distance must be greater than start distance.";
+                endInput.parentElement.classList.add("is-invalid");
                 pairValid = false;
-              } else {
-                endInput.nextElementSibling.textContent =
-                  "Please enter a valid end distance that is greater than start distance.";
               }
             }
 
@@ -291,12 +346,10 @@
 
           if (start >= end) {
             endDistance.classList.add("is-invalid");
-            endDistance.nextElementSibling.textContent =
-              "End distance must be greater than start distance.";
+            endDistance.parentElement.classList.add("is-invalid");
           } else {
             endDistance.classList.remove("is-invalid");
-            endDistance.nextElementSibling.textContent =
-              "Please enter a valid end distance that is greater than start distance.";
+            endDistance.parentElement.classList.remove("is-invalid");
           }
         }
       }
