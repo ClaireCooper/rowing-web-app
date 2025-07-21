@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 import os
 import tempfile
+import textwrap
 from typing import ClassVar, Self
 
 import matplotlib
@@ -15,15 +16,17 @@ from .utils import Latex, LatexTemplate
 class Graphic:
     figure: Figure
 
-    TEMPLATE: ClassVar[LatexTemplate] = (
-        r"\includegraphics[width=\textwidth,height=15cm]{{{filepath}}}"
-    )
+    TEMPLATE: ClassVar[LatexTemplate] = textwrap.dedent(r"""
+        \begin{{center}}
+        \includegraphics[height=\dimexpr\textheight-\pagetotal\relax]{{{filepath}}}
+        \end{{center}}
+    """)
 
     def to_tex(self) -> Latex:
         """Create a LaTeX string for including the figure as a pdf."""
         _, filepath = tempfile.mkstemp(suffix=".pdf")
         self.figure.savefig(filepath, bbox_inches="tight")
-        return self.TEMPLATE.format(filepath=filepath)
+        return self.TEMPLATE.format(filepath=filepath).strip()
 
     @classmethod
     def assert_equal(cls, expected: Self, actual: Self) -> None:

@@ -24,6 +24,8 @@ class Report:
         \usepackage{{booktabs}}
         \usepackage{{graphicx}}
         \usepackage{{DejaVuSans}}
+        \usepackage{{array}}
+        \newcolumntype{{P}}[1]{{>{{\centering\arraybackslash\hspace{{0pt}}}}p{{#1}}}}
         \renewcommand*\familydefault{{\sfdefault}}
         \usepackage[T1]{{fontenc}}
 

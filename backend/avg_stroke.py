@@ -1,6 +1,7 @@
 import dataclasses
 from dataclasses import dataclass
 from functools import cached_property
+import textwrap
 from typing import Self
 
 from matplotlib import pyplot as plt
@@ -132,7 +133,8 @@ class AvgStroke:
             extra_x = xs[-1] + 1
         xs = np.concat([xs, [extra_x]])
         ys = np.concat([ys, [ys[0]]])
-        ax.plot(xs, ys, label=self.name)
+        label = textwrap.fill(self.name, width=35)
+        ax.plot(xs, ys, label=label)
 
     @classmethod
     def generate_report_figure(cls, avg_strokes: list[Self]) -> Figure:
@@ -187,7 +189,7 @@ class AvgStroke:
 
         fig.patch.set_facecolor("white")
         fig.legend(
-            handles, labels, loc="lower center", ncol=len(avg_strokes), bbox_to_anchor=(0.5, -0.05)
+            handles, labels, loc="upper center", ncol=len(avg_strokes), bbox_to_anchor=(0.5, 0.02)
         )
         fig.tight_layout()
 

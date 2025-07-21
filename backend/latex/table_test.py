@@ -73,7 +73,7 @@ def test_add_full_piece_and_focus_rows(empty_table: Table):
 def test_empty_table_to_tex(empty_table: Table):
     tex = empty_table.to_tex()
     expected = textwrap.dedent(r"""
-        \begin{tabular}{@{} r c c @{}}
+        \begin{tabular}{@{} r P{0.25\linewidth} P{0.25\linewidth} @{}}
         \toprule
         \textbf{Full piece} & \textbf{file1} & \textbf{file2} \\
         \midrule
@@ -91,7 +91,7 @@ def test_empty_table_to_tex(empty_table: Table):
 def test_piece_only_table_to_tex(piece_only_table: Table):
     tex = piece_only_table.to_tex()
     expected = textwrap.dedent(r"""
-        \begin{tabular}{@{} r c c @{}}
+        \begin{tabular}{@{} r P{0.25\linewidth} P{0.25\linewidth} @{}}
         \toprule
         \textbf{Full piece} & \textbf{file1} & \textbf{file2} \\
         \midrule
@@ -110,7 +110,7 @@ def test_piece_only_table_to_tex(piece_only_table: Table):
 def test_focus_only_table_to_tex(focus_only_table: Table):
     tex = focus_only_table.to_tex()
     expected = textwrap.dedent(r"""
-        \begin{tabular}{@{} r c c @{}}
+        \begin{tabular}{@{} r P{0.25\linewidth} P{0.25\linewidth} @{}}
         \toprule
         \textbf{Full piece} & \textbf{file1} & \textbf{file2} \\
         \midrule
@@ -129,7 +129,7 @@ def test_focus_only_table_to_tex(focus_only_table: Table):
 def test_piece_and_focus_table_to_tex(piece_and_focus_table: Table):
     tex = piece_and_focus_table.to_tex()
     expected = textwrap.dedent(r"""
-        \begin{tabular}{@{} r c c @{}}
+        \begin{tabular}{@{} r P{0.25\linewidth} P{0.25\linewidth} @{}}
         \toprule
         \textbf{Full piece} & \textbf{file1} & \textbf{file2} \\
         \midrule

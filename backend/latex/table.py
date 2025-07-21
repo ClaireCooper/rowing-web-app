@@ -28,7 +28,7 @@ class Table:
     focus_rows: list[TableRow] = field(default_factory=list)
 
     TEMPLATE: ClassVar[LatexTemplate] = textwrap.dedent(r"""
-        \begin{{tabular}}{{@{{}} r c c @{{}}}}
+        \begin{{tabular}}{{@{{}} r P{{0.25\linewidth}} P{{0.25\linewidth}} @{{}}}}
         \toprule
         {names_row}
         \midrule

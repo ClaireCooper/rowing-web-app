@@ -72,6 +72,8 @@ def test_to_tex(report: Report):
         \usepackage{booktabs}
         \usepackage{graphicx}
         \usepackage{DejaVuSans}
+        \usepackage{array}
+        \newcolumntype{P}[1]{>{\centering\arraybackslash\hspace{0pt}}p{#1}}
         \renewcommand*\familydefault{\sfdefault}
         \usepackage[T1]{fontenc}
 
@@ -81,7 +83,7 @@ def test_to_tex(report: Report):
         {\LARGE\bfseries Telemetry Comparison} \\
         \vspace{0.5cm}
         \centering
-        \begin{tabular}{@{} r c c @{}}
+        \begin{tabular}{@{} r P{0.25\linewidth} P{0.25\linewidth} @{}}
         \toprule
         \textbf{Full piece} & \textbf{test\_extended} \\
         \midrule
@@ -109,7 +111,9 @@ def test_to_tex(report: Report):
         \bottomrule
         \end{tabular}
         \vfill
-        \includegraphics[width=\textwidth,height=15cm]{boat_race_fig.pdf}
+        \begin{center}
+        \includegraphics[height=\dimexpr\textheight-\pagetotal\relax]{boat_race_fig.pdf}
+        \end{center}
         \end{document}
     """)
     expected_tex = expected_tex.replace("boat_race_fig.pdf", temp_filename)
