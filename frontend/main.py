@@ -79,7 +79,7 @@ def main():
                     ),
                 ]
                 report_path = make_report(piece_inputs)
-                return send_file(report_path, as_attachment=True)
+                return send_file(report_path)
 
             except Exception as e:
                 flash(f"Error processing files: {str(e)}", "error")

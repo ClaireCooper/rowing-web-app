@@ -1,3 +1,6 @@
+# Minimal frontend for debugging
+frontend_minimal/
+
 # Excel files
 *.csv
 *.csv#
