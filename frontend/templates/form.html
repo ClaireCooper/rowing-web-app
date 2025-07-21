@@ -93,6 +93,7 @@
                               id="startDistance1"
                               name="startDistance1"
                               step="1"
+                              min="0"
                               required
                             />
                             <div class="input-group-append">
@@ -192,6 +193,7 @@
                             id="startDistance2"
                             name="startDistance2"
                             step="1"
+                            min="0"
                             required
                           />
                           <div class="input-group-append">
@@ -214,6 +216,7 @@
                             id="endDistance2"
                             name="endDistance2"
                             step="1"
+                            min="0"
                             required
                           />
                           <div class="input-group-append">
@@ -333,6 +336,11 @@
                 endInput.parentElement.classList.add("is-invalid");
                 pairValid = false;
               }
+              if (start < 0) {
+                startInput.classList.add("is-invalid");
+                startInput.parentElement.classList.add("is-invalid");
+                pairValid = false;
+              }
             }
 
             return pairValid;
@@ -369,6 +377,13 @@
           } else {
             endDistance.classList.remove("is-invalid");
             endDistance.parentElement.classList.remove("is-invalid");
+          }
+          if (start < 0) {
+            startDistance.classList.add("is-invalid");
+            startDistance.parentElement.classList.add("is-invalid");
+          } else {
+            startDistance.classList.remove("is-invalid");
+            startDistance.parentElement.classList.remove("is-invalid");
           }
         }
       }
