@@ -292,6 +292,8 @@ class GateData:
     def to_avg_stroke(self) -> AvgStroke:
         """Create average stroke interpolated across piece."""
         trimmed_df = self.trim_to_full_strokes()
+        if len(trimmed_df) < 2:
+            raise ValueError("Piece too short to plot graphs.")
         periodic_df = self.add_stroke_ids(trimmed_df)
         periodic_df["StrokeGateAngle"] = periodic_df.GateAngle_8
 

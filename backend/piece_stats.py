@@ -12,7 +12,7 @@ class PieceStats:
     duration: float
 
     def __post_init__(self) -> None:
-        if self.num_strokes < 1.0:
+        if self.num_strokes < 2.0:
             raise ValueError("Piece too short to calculate statistics.")
 
     @classmethod

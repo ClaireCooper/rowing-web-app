@@ -170,3 +170,10 @@ def test_empty_avg_stroke_raises_value_error():
             duration=0.0,
             name="Stroke",
         )
+
+
+def test_raises_value_error_when_too_short(extended_gate_data: GateData):
+    gate_data = extended_gate_data
+    focus_gate_data = gate_data.trim_to_distance(start_distance=0.0, end_distance=16.0)
+    with pytest.raises(ValueError, match=r"Piece too short"):
+        focus_gate_data.to_avg_stroke()
