@@ -8,6 +8,10 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css"
       rel="stylesheet"
     />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+    />
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
   </head>
   <body>
@@ -46,8 +50,13 @@
 
                     <div class="mb-3">
                       <label for="excelFile1" class="form-label"
-                        >Excel File (.xlsx)</label
-                      >
+                        >Excel File (.xlsx)
+                        <span
+                          data-bs-toggle="tooltip"
+                          title="Select the Excel file for the second piece that you exported from PowerLine."
+                        >
+                          <i class="bi bi-question-circle px-1"></i> </span
+                      ></label>
                       <input
                         type="file"
                         class="form-control"
@@ -59,22 +68,21 @@
                       <div class="invalid-feedback">
                         Please select a valid .xlsx file.
                       </div>
-                      <small id="File1HelpBlock" class="form-text text-muted">
-                        Select the Excel file for the first piece that you
-                        exported from PowerLine.
-                      </small>
                     </div>
 
                     <div class="mb-3">
                       <div class="mb-2">
-                        <h6 class="mb-1">Focus Section</h6>
-                        <small class="form-text"
-                          >Section of the piece to calculate detailed statistics
-                          and plot graphs for.</small
-                        >
+                        <h6 class="mb-1">
+                          Focus Section
+                          <span
+                            data-bs-toggle="tooltip"
+                            title="Section of the piece to calculate detailed statistics and plot graphs for."
+                            ><i class="bi bi-question-circle px-1"></i
+                          ></span>
+                        </h6>
                       </div>
                       <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md">
                           <label for="startDistance1" class="form-label"
                             >Start Distance</label
                           >
@@ -96,7 +104,7 @@
                           </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md">
                           <label for="endDistance1" class="form-label"
                             >End Distance</label
                           >
@@ -120,14 +128,18 @@
                             than start distance.
                           </div>
                         </div>
-                        <small
-                          id="distance1HelpBlock"
-                          class="form-text text-muted"
-                        >
-                          Enter the start and end distances for the focus
-                          section. e.g. for the third 500m enter "1000" and
-                          "1500".
-                        </small>
+                        <div class="col-md-1 p-0">
+                          <label class="form-label" style="visibility: hidden"
+                            >Tooltip</label
+                          >
+                          <div
+                            data-bs-toggle="tooltip"
+                            title='Enter the start and end distances for the focus section. e.g. for the third 500m enter "1000" and "1500".'
+                            class="mt-1 text-center w-100"
+                          >
+                            <i class="bi bi-question-circle px-1"></i>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -137,8 +149,13 @@
 
                     <div class="mb-3">
                       <label for="excelFile2" class="form-label"
-                        >Excel File (.xlsx)</label
-                      >
+                        >Excel File (.xlsx)
+                        <span
+                          data-bs-toggle="tooltip"
+                          title="Select the Excel file for the second piece that you exported from PowerLine."
+                        >
+                          <i class="bi bi-question-circle px-1"></i> </span
+                      ></label>
                       <input
                         type="file"
                         class="form-control"
@@ -151,19 +168,20 @@
                         Please select a valid .xlsx file.
                       </div>
                       <small id="File2HelpBlock" class="form-text text-muted">
-                        Select the Excel file for the second piece that you
-                        exported from PowerLine.
                       </small>
                     </div>
                     <div class="mb-2">
-                      <h6 class="mb-1">Focus Section</h6>
-                      <small class="form-text"
-                        >Section of the piece to calculate detailed statistics
-                        and plot graphs for.</small
-                      >
+                      <h6 class="mb-1">
+                        Focus Section
+                        <span
+                          data-bs-toggle="tooltip"
+                          title="Section of the piece to calculate detailed statistics and plot graphs for."
+                          ><i class="bi bi-question-circle px-1"></i
+                        ></span>
+                      </h6>
                     </div>
                     <div class="row">
-                      <div class="col-md-6">
+                      <div class="col-md">
                         <label for="startDistance2" class="form-label"
                           >Start Distance</label
                         >
@@ -185,10 +203,10 @@
                         </div>
                       </div>
 
-                      <div class="col-md-6">
+                      <div class="col-md">
                         <label for="endDistance2" class="form-label"
-                          >End Distance</label
-                        >
+                          >End Distance
+                        </label>
                         <div class="input-group">
                           <input
                             type="number"
@@ -207,13 +225,18 @@
                           start distance.
                         </div>
                       </div>
-                      <small
-                        id="distance2HelpBlock"
-                        class="form-text text-muted"
-                      >
-                        Enter the start and end distances for the focus section.
-                        e.g. for the third 500m enter "1000" and "1500".
-                      </small>
+                      <div class="col-md-1 p-0">
+                        <label class="form-label" style="visibility: hidden"
+                          >Tooltip</label
+                        >
+                        <div
+                          data-bs-toggle="tooltip"
+                          title='Enter the start and end distances for the focus section. e.g. for the third 500m enter "1000" and "1500".'
+                          class="mt-1 text-center w-100"
+                        >
+                          <i class="bi bi-question-circle px-1"></i>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -371,6 +394,15 @@
         .addEventListener("input", () =>
           validateDistances("startDistance2", "endDistance2"),
         );
+
+      $(document).ready(function () {
+        var tooltipTriggerList = [].slice.call(
+          document.querySelectorAll('[data-bs-toggle="tooltip"]'),
+        );
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+          return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+      });
     </script>
   </body>
 </html>
