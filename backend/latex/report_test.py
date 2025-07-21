@@ -4,6 +4,7 @@ import textwrap
 from unittest.mock import Mock, patch
 
 from matplotlib.figure import Figure
+import pytest
 
 from .graphic import Graphic
 from .report import Report
@@ -129,3 +130,9 @@ def test_generate_pdf(report: Report):
     assert os.path.exists(pdf_filename)
     assert os.path.isfile(pdf_filename)
     assert os.path.getsize(pdf_filename) > 0
+
+
+def test_latex_fails_raises_runtime_error(report: Report):
+    with patch.object(Report, "TEMPLATE", "{{"):
+        with pytest.raises(RuntimeError, match="Internal server error.*contact"):
+            report.generate_pdf()

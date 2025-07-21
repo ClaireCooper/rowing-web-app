@@ -178,9 +178,21 @@ class Report:
             f"-jobname '{self.pdf_name}' "
             f"'{temp_tex_filename}'"
         )
-        print(command)
-        subprocess.run(command, shell=True)
 
-        os.remove(temp_tex_filename)
+        try:
+            self.run_latex_command(command)
+        finally:
+            os.remove(temp_tex_filename)
 
         return os.path.join(temp_dir, self.pdf_name + ".pdf")
+
+    @classmethod
+    def run_latex_command(cls, command: str) -> None:
+        """Run a shell command.
+        Raises `RuntimeError` if exit code is non-zero."""
+        print(command)
+        tex_process = subprocess.run(command, shell=True)
+        if tex_process.returncode != 0:
+            raise RuntimeError(
+                "Internal server error. Please contact the developers for assistance."
+            )
