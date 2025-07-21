@@ -1,6 +1,9 @@
 import os.path
+import tempfile
+import traceback
 
-from flask import Blueprint, flash, redirect, render_template, request, send_file, url_for
+from flask import Blueprint, Request, flash, redirect, render_template, request, send_file, url_for
+from werkzeug.datastructures import FileStorage
 from werkzeug.utils import secure_filename
 
 from backend import PieceInput, make_report
@@ -20,73 +23,59 @@ def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
+def load_file(file: FileStorage, start_distance: float, end_distance: float) -> PieceInput:
+    assert file.filename is not None
+    filename = secure_filename(file.filename)
+    _, filepath = tempfile.mkstemp(suffix=filename, dir=UPLOAD_FOLDER)
+    file.save(filepath)
+
+    basename = os.path.basename(file.filename)
+    name, _ = os.path.splitext(basename)
+
+    return PieceInput(
+        name=name,
+        filename=filepath,
+        start_distance=start_distance,
+        end_distance=end_distance,
+    )
+
+
+def read_request(request: Request) -> list[PieceInput]:
+    """Parse raw request into `PieceInput`.
+    May raise errors."""
+
+    start_distance1 = float(request.form["startDistance1"])
+    end_distance1 = float(request.form["endDistance1"])
+    start_distance2 = float(request.form["startDistance2"])
+    end_distance2 = float(request.form["endDistance2"])
+
+    file1 = request.files["excelFile1"]
+    file2 = request.files["excelFile2"]
+
+    if not (allowed_file(file1.filename) and allowed_file(file2.filename)):
+        raise ValueError("Please upload valid .xlsx files only.", "error")
+
+    piece_inputs = [
+        load_file(file, start_distance, end_distance)
+        for file, start_distance, end_distance in [
+            (file1, start_distance1, end_distance1),
+            (file2, start_distance2, end_distance2),
+        ]
+    ]
+    return piece_inputs
+
+
 @main_bp.route("/", methods=["GET", "POST"])
 def main():
     if request.method == "POST":
         try:
-            # Get form data
-            start_distance1 = float(request.form.get("startDistance1", 0))
-            end_distance1 = float(request.form.get("endDistance1", 0))
-            start_distance2 = float(request.form.get("startDistance2", 0))
-            end_distance2 = float(request.form.get("endDistance2", 0))
+            piece_inputs = read_request(request)
+            report_path = make_report(piece_inputs)
+            return send_file(report_path)
 
-            # Validate distances
-            if start_distance1 >= end_distance1:
-                flash("Piece 1: End distance must be greater than start distance.", "error")
-                return redirect(url_for(".main"))
-
-            if start_distance2 >= end_distance2:
-                flash("Piece 2: End distance must be greater than start distance.", "error")
-                return redirect(url_for(".main"))
-
-            # Handle file uploads
-            file1 = request.files.get("excelFile1")
-            file2 = request.files.get("excelFile2")
-
-            if not file1 or not file2:
-                flash("Please upload both Excel files.", "error")
-                return redirect(url_for(".main"))
-
-            if not (allowed_file(file1.filename) and allowed_file(file2.filename)):
-                flash("Please upload valid .xlsx files only.", "error")
-                return redirect(url_for(".main"))
-
-            # Save uploaded files
-            filename1 = secure_filename(file1.filename)
-            filename2 = secure_filename(file2.filename)
-
-            filepath1 = os.path.join(UPLOAD_FOLDER, filename1)
-            filepath2 = os.path.join(UPLOAD_FOLDER, filename2)
-
-            file1.save(filepath1)
-            file2.save(filepath2)
-
-            try:
-                name1, _ = os.path.splitext(os.path.basename(filename1))
-                name2, _ = os.path.splitext(os.path.basename(filename2))
-                piece_inputs = [
-                    PieceInput(
-                        name=name1,
-                        filename=filepath1,
-                        start_distance=start_distance1,
-                        end_distance=end_distance1,
-                    ),
-                    PieceInput(
-                        name=name2,
-                        filename=filepath2,
-                        start_distance=start_distance2,
-                        end_distance=end_distance2,
-                    ),
-                ]
-                report_path = make_report(piece_inputs)
-                return send_file(report_path)
-
-            except Exception as e:
-                flash(f"Error processing files: {str(e)}", "error")
-        except ValueError:
-            flash("Please enter valid numeric values for distances.", "error")
         except Exception as e:
-            flash(f"An error occurred: {str(e)}", "error")
+            print(traceback.format_exc())
+            flash(f"Error: {str(e)}", "error")
 
         return redirect(url_for(".main"))
 
