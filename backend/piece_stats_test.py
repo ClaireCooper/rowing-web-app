@@ -25,11 +25,11 @@ def test_distance_per_stroke(piece_stats: PieceStats):
     assert np.isclose(10.04, piece_stats.distance_per_stroke, atol=0.01)
 
 
-def test_piece_stats_raises_value_error_with_less_than_one_stroke():
-    with pytest.raises(ValueError, match="short"):
-        PieceStats(
-            num_strokes=0.99,
-            avg_power=195,
-            distance=9.98,
-            duration=1.8,
-        )
+def test_piece_stats_raises_value_error_with_less_than_one_stroke_in_piece():
+    with pytest.raises(ValueError, match="Piece too short"):
+        PieceStats(num_strokes=0.99, avg_power=195, distance=9.98, duration=1.8, focus=False)
+
+
+def test_piece_stats_raises_value_error_with_less_than_one_stroke_in_focus_section():
+    with pytest.raises(ValueError, match="Focus section too short"):
+        PieceStats(num_strokes=0.99, avg_power=195, distance=9.98, duration=1.8, focus=True)

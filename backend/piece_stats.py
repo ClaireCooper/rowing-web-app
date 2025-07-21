@@ -10,10 +10,15 @@ class PieceStats:
     avg_power: float
     distance: float
     duration: float
+    focus: bool
 
     def __post_init__(self) -> None:
-        if self.num_strokes < 2.0:
-            raise ValueError("Piece too short to calculate statistics.")
+        if self.num_strokes < 1.0:
+            if self.focus:
+                section = "Focus section"
+            else:
+                section = "Piece"
+            raise ValueError(f"{section} too short to calculate statistics.")
 
     @classmethod
     def assert_equal(cls, expected: Self, actual: Self) -> None:
