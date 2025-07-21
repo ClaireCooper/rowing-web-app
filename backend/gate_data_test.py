@@ -484,6 +484,7 @@ def test_trim_to_distance_gate_data(gate_data: GateData):
         periodic=gate_data.periodic.iloc[85:421].reset_index(drop=True),
         aperiodic=gate_data.aperiodic.iloc[1:].reset_index(drop=True),
         name=gate_data.name + " (10m-50m)",
+        focus=True,
     )
     GateData.assert_equal(expected_gate_data, trimmed_gate_data)
 

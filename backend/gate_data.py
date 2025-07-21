@@ -50,6 +50,7 @@ class GateData:
     name: str
     periodic: DataSet[PeriodicSchema]
     aperiodic: DataSet[AperiodicSchema]
+    focus: bool
 
     def __post_init__(self) -> None:
         if "OriginalNormalizedTime" in self.periodic.columns and np.any(
@@ -148,6 +149,7 @@ class GateData:
         return cls(
             **clean_data,  # type: ignore
             name=name,
+            focus=False,
         )
 
     @classmethod
@@ -287,11 +289,14 @@ class GateData:
             avg_power=self.calculate_power(),
             distance=self.calculate_distance(),
             duration=self.calculate_duration(),
+            focus=self.focus,
         )
 
     def to_avg_stroke(self) -> AvgStroke:
         """Create average stroke interpolated across piece."""
         trimmed_df = self.trim_to_full_strokes()
+        if len(trimmed_df) < 2:
+            raise ValueError("Focus section too short to plot graphs.")
         periodic_df = self.add_stroke_ids(trimmed_df)
         periodic_df["StrokeGateAngle"] = periodic_df.GateAngle_8
 
@@ -353,4 +358,5 @@ class GateData:
             periodic=trimmed_periodic_df,
             aperiodic=trimmed_aperiodic_df,
             name=f"{self.name} ({start_distance:.0f}m-{end_distance:.0f}m)",
+            focus=True,
         )

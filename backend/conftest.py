@@ -34,7 +34,9 @@ def extended_test_path(test_folder: str) -> str:
 def gate_data(test_folder: str) -> GateData:
     periodic_df: DataSet[PeriodicSchema] = pd.read_csv(os.path.join(test_folder, "periodic.csv"))  # type: ignore
     aperiodic_df: DataSet[AperiodicSchema] = pd.read_csv(os.path.join(test_folder, "aperiodic.csv"))  # type: ignore
-    return GateData(periodic=periodic_df, aperiodic=aperiodic_df, name="test_extended (2m-62m)")
+    return GateData(
+        periodic=periodic_df, aperiodic=aperiodic_df, name="test_extended (2m-62m)", focus=True
+    )
 
 
 @pytest.fixture
@@ -44,12 +46,12 @@ def extended_gate_data(extended_test_path: str) -> GateData:
 
 @pytest.fixture
 def piece_stats() -> PieceStats:
-    return PieceStats(num_strokes=5.90, distance=59.25, duration=9.98, avg_power=229.6)
+    return PieceStats(num_strokes=5.90, distance=59.25, duration=9.98, avg_power=229.6, focus=True)
 
 
 @pytest.fixture
 def extended_piece_stats() -> PieceStats:
-    return PieceStats(num_strokes=6.38, distance=64.42, duration=10.8, avg_power=231.4)
+    return PieceStats(num_strokes=6.38, distance=64.42, duration=10.8, avg_power=231.4, focus=False)
 
 
 @pytest.fixture
