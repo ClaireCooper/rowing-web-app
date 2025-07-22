@@ -1,4 +1,5 @@
 import os.path
+import shutil
 import tempfile
 import textwrap
 
@@ -631,3 +632,17 @@ def test_column_cast_to_float(corrupt_test_folder: str, gate_data: GateData):
     test_file = os.path.join(corrupt_test_folder, "test_int_normalized_time.xlsx")
     gate_data = GateData.load_xlsx(test_file, "test_extended (2m-62m)")
     GateData.assert_equal(expected_gate_data, gate_data)
+
+
+def test_hash_file_is_same_for_same_file(test_path: str):
+    assert GateData.hash_file(test_path) == GateData.hash_file(test_path)
+
+
+def test_hash_file_is_same_for_different_files_same_contents(test_path: str):
+    _, temp_filepath = tempfile.mkstemp(".xls")
+    shutil.copy2(test_path, temp_filepath)
+    assert GateData.hash_file(test_path) == GateData.hash_file(temp_filepath)
+
+
+def test_hash_file_is_different_for_different_files(test_path: str, extended_test_path: str):
+    assert GateData.hash_file(test_path) != GateData.hash_file(extended_test_path)

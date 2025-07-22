@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import hashlib
 import inspect
 import io
 import os.path
@@ -103,6 +104,14 @@ class GateData:
                     f"'{attr.title()}' of '{self.name}.xlsx'. "
                     "Values must be increasing."
                 )
+
+    @classmethod
+    def hash_file(cls, filepath: str) -> str:
+        """Return a hash of the file contents.
+        Modified from https://stackoverflow.com/a/44873382.
+        """
+        with open(filepath, "rb", buffering=0) as f:
+            return hashlib.file_digest(f, "sha256").hexdigest()
 
     @classmethod
     def load_xlsx(cls, filepath: str, name: None | str = None) -> Self:

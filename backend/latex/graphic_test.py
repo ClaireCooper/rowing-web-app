@@ -15,7 +15,6 @@ def test_graphic_to_tex(figure: Figure):
         \\includegraphics\[height=\\dimexpr\\textheight\-\\pagetotal\\relax\]{(.*\.pdf)}
         \\end{center}$
     """).strip()
-    print(expected_tex_pattern, tex)
     match = re.match(expected_tex_pattern, tex)
     assert match is not None
     filename = match.group(1)
