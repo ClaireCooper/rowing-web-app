@@ -115,20 +115,30 @@ class GateData:
             return hashlib.file_digest(f, "sha256").hexdigest()
 
     @classmethod
+    def periodic_cache_name(cls, hash: str) -> str:
+        return os.path.join(config.UPLOAD_FOLDER, f"{hash}_periodic.csv")
+
+    @classmethod
+    def aperiodic_cache_name(cls, hash: str) -> str:
+        return os.path.join(config.UPLOAD_FOLDER, f"{hash}_aperiodic.csv")
+
+    @classmethod
     def load_cache(cls, file_hash: str, name: str) -> None | Self:
         try:
             cached_periodic: DataSet[PeriodicSchema] = pd.read_csv(  # type: ignore
-                os.path.join(config.UPLOAD_FOLDER, f"{file_hash}_periodic.csv")
+                cls.periodic_cache_name(file_hash)
             )
             cached_aperiodic: DataSet[AperiodicSchema] = pd.read_csv(  # type: ignore
-                os.path.join(config.UPLOAD_FOLDER, f"{file_hash}_aperiodic.csv")
+                cls.aperiodic_cache_name(file_hash)
             )
         except FileNotFoundError:
             return None
         else:
-            return GateData(
-                periodic=cached_periodic, aperiodic=cached_aperiodic, name=name, focus=False
-            )
+            return cls(periodic=cached_periodic, aperiodic=cached_aperiodic, name=name, focus=False)
+
+    def save_cache(self, hash: str) -> None:
+        self.aperiodic.to_csv(self.aperiodic_cache_name(hash))
+        self.periodic.to_csv(self.periodic_cache_name(hash))
 
     @classmethod
     def load_xlsx(cls, filepath: str, name: None | str = None) -> Self:

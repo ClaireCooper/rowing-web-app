@@ -658,6 +658,15 @@ def test_load_cache_hit(cache_test_folder: str, gate_data: GateData):
     expected_gate_data = gate_data
     expected_gate_data.focus = False
     with patch("backend.config.UPLOAD_FOLDER", cache_test_folder):
-        gate_data = GateData.load_cache("hash", "test_extended (2m-62m)")
-        assert gate_data is not None
-        GateData.assert_equal(expected_gate_data, gate_data)
+        cached_gate_data = GateData.load_cache("hash", "test_extended (2m-62m)")
+        assert cached_gate_data is not None
+        GateData.assert_equal(expected_gate_data, cached_gate_data)
+
+
+def test_save_cache_maintains_data(gate_data: GateData):
+    tempdir = tempfile.mkdtemp()
+    with patch("backend.config.UPLOAD_FOLDER", tempdir):
+        gate_data.save_cache(hash="hash")
+        cached_gate_data = GateData.load_cache("hash", gate_data.name)
+    assert cached_gate_data is not None
+    GateData.assert_equal(gate_data, cached_gate_data)
