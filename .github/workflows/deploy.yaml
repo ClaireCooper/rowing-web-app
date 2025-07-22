@@ -1,0 +1,27 @@
+name: Deploy to SRCF
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Setup SSH Key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SRCF_SSH_KEY }}" > ~/.ssh/srcf
+          sudo chmod 600 ~/.ssh/srcf
+          ssh-keyscan -H shell.srcf.net >> ~/.ssh/known_hosts
+          ssh-keyscan -H webserver.srcf.net >> ~/.ssh/known_hosts
+      - name: Deploy on remote server
+        run: |
+          ./scripts/local.sh
