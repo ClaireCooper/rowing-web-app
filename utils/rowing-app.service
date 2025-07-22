@@ -1,0 +1,12 @@
+[Unit]
+Description=Rowing Telemetry Web App
+ConditionHost=sinkhole
+
+[Install]
+WantedBy=default.target
+
+[Service]
+WorkingDirectory=/home/cjc233/rowing-app
+ExecStart=/home/cjc233/rowing-app/run.sh
+Restart=always
+ExecReload=/bin/kill -HUP $MAINPID
