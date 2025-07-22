@@ -20,6 +20,8 @@ jobs:
           mkdir -p ~/.ssh
           echo "${{ secrets.SRCF_SSH_KEY }}" > ~/.ssh/srcf
           sudo chmod 600 ~/.ssh/srcf
+          ssh-keyscan -H shell.srcf.net >> ~/.ssh/known_hosts
+          ssh-keyscan -H webserver.srcf.net >> ~/.ssh/known_hosts
       - name: Deploy on remote server
         run: |
           ./scripts/local.sh
