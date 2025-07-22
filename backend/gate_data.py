@@ -147,6 +147,11 @@ class GateData:
             basename = os.path.basename(filepath)
             name, _ = os.path.splitext(basename)
 
+        file_hash = GateData.hash_file(filepath)
+        cached_gate_data = cls.load_cache(file_hash, name=name)
+        if cached_gate_data is not None:
+            return cached_gate_data
+
         try:
             df = pd.read_excel(filepath, header=None)
         except ValueError:
@@ -182,11 +187,13 @@ class GateData:
                 f" from '{name}.xlsx'. The format may be incorrect."
             )
 
-        return cls(
+        gate_data = cls(
             **clean_data,  # type: ignore
             name=name,
             focus=False,
         )
+        gate_data.save_cache(file_hash)
+        return gate_data
 
     @classmethod
     def load_csv_section(cls, body: str) -> pd.DataFrame:

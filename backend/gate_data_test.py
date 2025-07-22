@@ -2,7 +2,7 @@ import os.path
 import shutil
 import tempfile
 import textwrap
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
 import pandas as pd
@@ -670,3 +670,25 @@ def test_save_cache_maintains_data(gate_data: GateData):
         cached_gate_data = GateData.load_cache("hash", gate_data.name)
     assert cached_gate_data is not None
     GateData.assert_equal(gate_data, cached_gate_data)
+
+
+def test_save_occurs_after_miss(test_path: str):
+    tempdir = tempfile.mkdtemp()
+    file_hash = GateData.hash_file(test_path)
+    with patch("backend.config.UPLOAD_FOLDER", tempdir):
+        uncached_gate_data = GateData.load_xlsx(test_path)
+        cached_gate_data = GateData.load_cache(file_hash, uncached_gate_data.name)
+    assert cached_gate_data is not None
+    GateData.assert_equal(uncached_gate_data, cached_gate_data)
+
+
+def test_cache_used_when_hit(extended_test_path: str, gate_data: GateData, cache_test_folder: str):
+    expected_gate_data = gate_data
+    expected_gate_data.focus = False
+    with (
+        patch("backend.config.UPLOAD_FOLDER", cache_test_folder),
+        patch.object(GateData, "hash_file", Mock(return_value="hash")),
+    ):
+        cached_gate_data = GateData.load_xlsx(extended_test_path, name="test_extended (2m-62m)")
+    assert cached_gate_data is not None
+    GateData.assert_equal(expected_gate_data, cached_gate_data)
