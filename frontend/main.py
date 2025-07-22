@@ -10,9 +10,6 @@ from backend import PieceInput, config, make_report
 
 main_bp = Blueprint("main", __name__)
 
-# Create upload directory if it doesn't exist
-os.makedirs(config.UPLOAD_FOLDER, exist_ok=True)
-
 
 def allowed_file(filename: str) -> bool:
     return os.path.splitext(filename)[1] in config.ALLOWED_EXTENSIONS
