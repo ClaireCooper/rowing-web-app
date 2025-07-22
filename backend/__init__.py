@@ -1,3 +1,4 @@
+from . import config
 from .latex.report import Report
 from .piece_input import PieceInput
 from .report_info import ReportInfo
@@ -12,4 +13,4 @@ def make_report(piece_inputs: list[PieceInput]) -> str:
     return report_filename
 
 
-__all__ = ["make_report", "PieceInput"]
+__all__ = ["make_report", "PieceInput", "config"]

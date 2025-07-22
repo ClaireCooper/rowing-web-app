@@ -2,6 +2,7 @@ import os.path
 import shutil
 import tempfile
 import textwrap
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -646,3 +647,17 @@ def test_hash_file_is_same_for_different_files_same_contents(test_path: str):
 
 def test_hash_file_is_different_for_different_files(test_path: str, extended_test_path: str):
     assert GateData.hash_file(test_path) != GateData.hash_file(extended_test_path)
+
+
+def test_load_cache_miss(cache_test_folder: str):
+    with patch("backend.config.UPLOAD_FOLDER", cache_test_folder):
+        assert GateData.load_cache("no_hash", "name") is None
+
+
+def test_load_cache_hit(cache_test_folder: str, gate_data: GateData):
+    expected_gate_data = gate_data
+    expected_gate_data.focus = False
+    with patch("backend.config.UPLOAD_FOLDER", cache_test_folder):
+        gate_data = GateData.load_cache("hash", "test_extended (2m-62m)")
+        assert gate_data is not None
+        GateData.assert_equal(expected_gate_data, gate_data)

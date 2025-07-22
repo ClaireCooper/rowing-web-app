@@ -21,6 +21,11 @@ def corrupt_test_folder(test_folder: str) -> str:
 
 
 @pytest.fixture
+def cache_test_folder(test_folder: str) -> str:
+    return os.path.join(test_folder, "cache")
+
+
+@pytest.fixture
 def test_path(test_folder: str) -> str:
     return os.path.join(test_folder, "test.xlsx")
 

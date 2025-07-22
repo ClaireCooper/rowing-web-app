@@ -6,27 +6,22 @@ from flask import Blueprint, Request, flash, redirect, render_template, request,
 from werkzeug.datastructures import FileStorage
 from werkzeug.utils import secure_filename
 
-from backend import PieceInput, make_report
+from backend import PieceInput, config, make_report
 
 main_bp = Blueprint("main", __name__)
 
-
-# Configuration
-UPLOAD_FOLDER = "uploads"
-ALLOWED_EXTENSIONS = {"xlsx"}
-
 # Create upload directory if it doesn't exist
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+os.makedirs(config.UPLOAD_FOLDER, exist_ok=True)
 
 
-def allowed_file(filename):
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+def allowed_file(filename: str) -> bool:
+    return os.path.splitext(filename)[1] in config.ALLOWED_EXTENSIONS
 
 
 def load_file(file: FileStorage, start_distance: float, end_distance: float) -> PieceInput:
     assert file.filename is not None
     filename = secure_filename(file.filename)
-    _, filepath = tempfile.mkstemp(suffix=filename, dir=UPLOAD_FOLDER)
+    _, filepath = tempfile.mkstemp(suffix=filename, dir=config.UPLOAD_FOLDER)
     file.save(filepath)
 
     basename = os.path.basename(file.filename)
@@ -53,7 +48,7 @@ def read_request(request: Request) -> list[PieceInput]:
     file2 = request.files["excelFile2"]
 
     if not (allowed_file(file1.filename) and allowed_file(file2.filename)):
-        raise ValueError("Please upload valid .xlsx files only.", "error")
+        raise ValueError("Please upload valid .xlsx files only.")
 
     piece_inputs = [
         load_file(file, start_distance, end_distance)

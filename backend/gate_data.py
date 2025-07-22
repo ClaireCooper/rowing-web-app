@@ -13,6 +13,7 @@ from pandas.core.dtypes.common import is_float_dtype, is_integer_dtype, is_numer
 from scipy.interpolate import CubicSpline
 from strictly_typed_pandas import DataSet
 
+from . import config
 from .avg_stroke import AvgStroke
 from .piece_stats import PieceStats
 
@@ -112,6 +113,22 @@ class GateData:
         """
         with open(filepath, "rb", buffering=0) as f:
             return hashlib.file_digest(f, "sha256").hexdigest()
+
+    @classmethod
+    def load_cache(cls, file_hash: str, name: str) -> None | Self:
+        try:
+            cached_periodic: DataSet[PeriodicSchema] = pd.read_csv(  # type: ignore
+                os.path.join(config.UPLOAD_FOLDER, f"{file_hash}_periodic.csv")
+            )
+            cached_aperiodic: DataSet[AperiodicSchema] = pd.read_csv(  # type: ignore
+                os.path.join(config.UPLOAD_FOLDER, f"{file_hash}_aperiodic.csv")
+            )
+        except FileNotFoundError:
+            return None
+        else:
+            return GateData(
+                periodic=cached_periodic, aperiodic=cached_aperiodic, name=name, focus=False
+            )
 
     @classmethod
     def load_xlsx(cls, filepath: str, name: None | str = None) -> Self:
