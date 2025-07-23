@@ -41,7 +41,7 @@ def read_request(request: Request) -> list[PieceInput]:
     end_distance1 = float(request.form["end_distance1"])
     start_distance2 = float(request.form["start_distance2"])
     end_distance2 = float(request.form["end_distance2"])
-    logger.warning([request.form["excelFile1Hash"], request.form["excelFile2Hash"]])
+    logger.warning([request.form["excel_file1_hash"], request.form["excel_file2_hash"]])
 
     file1 = request.files["excel_file1"]
     file2 = request.files["excel_file2"]

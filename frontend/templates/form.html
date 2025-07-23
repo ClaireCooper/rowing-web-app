@@ -283,7 +283,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
     <script>
       const known_hashes = '{{ ",".join(file_hashes) }}'.split(",");
-      let allow_submission = false;
+      let submitted = false;
       $("#distance_form").submit(async function onFormSubmit(e) {
         const form = this;
         const file_input1 = document.getElementById("excel_file1");
@@ -294,6 +294,11 @@
         const end_distance2 = document.getElementById("end_distance2");
 
         let is_valid = true;
+        if (submitted) {
+          e.preventDefault();
+          return;
+        }
+        submitted = true;
 
         // Reset previous validation states
         form.classList.remove("was-validated");
@@ -378,6 +383,7 @@
             $("#excel_file2_hash"),
           );
           $("#submit").click();
+          $("#distance_form").submit((e) => e.preventDefault());
         }
       });
 
