@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 from strictly_typed_pandas import DataSet
 
+from .config import logger
 from .latex.utils import FONT_SIZE
 
 plt.rcParams["axes.unicode_minus"] = False
@@ -32,6 +33,7 @@ class AvgStroke:
     def __post_init__(self) -> None:
         if len(self.df) == 0:
             raise ValueError("Focus range too short to generate graphs.")
+        logger.debug(f"Created {type(self)}: {self}.")
 
     @classmethod
     def assert_equal(cls, expected: Self, actual: Self) -> None:

@@ -24,7 +24,7 @@ class PieceInput:
                 f"Got {self.start_distance:.0f}m -> {self.end_distance:.0f}m."
             )
 
-        logger.debug(f"Create {type(self)}: {self}.")
+        logger.debug(f"Created {type(self)}: {self}.")
 
     @classmethod
     def from_str(cls, string: str) -> Self:

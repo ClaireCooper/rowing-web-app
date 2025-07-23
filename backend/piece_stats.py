@@ -3,6 +3,8 @@ from typing import Self
 
 import numpy as np
 
+from backend.config import logger
+
 
 @dataclass(kw_only=True)
 class PieceStats:
@@ -19,6 +21,7 @@ class PieceStats:
             else:
                 section = "Piece"
             raise ValueError(f"{section} too short to calculate statistics.")
+        logger.debug(f"Created {type(self)}: {self}.")
 
     @classmethod
     def assert_equal(cls, expected: Self, actual: Self) -> None:

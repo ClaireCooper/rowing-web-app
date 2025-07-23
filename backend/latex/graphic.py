@@ -9,6 +9,7 @@ from matplotlib.figure import Figure
 import matplotlib.testing
 import matplotlib.testing.compare
 
+from ..config import logger
 from .utils import Latex, LatexTemplate
 
 
@@ -26,6 +27,7 @@ class Graphic:
         """Create a LaTeX string for including the figure as a pdf."""
         _, filepath = tempfile.mkstemp(suffix=".pdf")
         self.figure.savefig(filepath, bbox_inches="tight")
+        logger.debug(f"Saved figure to {filepath}.")
         return self.TEMPLATE.format(filepath=filepath).strip()
 
     @classmethod

@@ -15,6 +15,7 @@ from strictly_typed_pandas import DataSet
 
 from . import config
 from .avg_stroke import AvgStroke
+from .config import logger
 from .piece_stats import PieceStats
 
 
@@ -105,6 +106,7 @@ class GateData:
                     f"'{attr.title()}' of '{self.name}.xlsx'. "
                     "Values must be increasing."
                 )
+        logger.debug(f"Created {type(self)}: {self}.")
 
     @classmethod
     def hash_file(cls, filepath: str) -> str:
@@ -132,13 +134,16 @@ class GateData:
                 cls.aperiodic_cache_name(file_hash)
             )
         except FileNotFoundError:
+            logger.debug(f"Cache miss for file with name: {name!r} and hash: {file_hash!r}.")
             return None
         else:
+            logger.debug(f"Cache hit for file with name: {name!r} and hash: {file_hash!r}.")
             return cls(periodic=cached_periodic, aperiodic=cached_aperiodic, name=name, focus=False)
 
     def save_cache(self, hash: str) -> None:
         self.aperiodic.to_csv(self.aperiodic_cache_name(hash))
         self.periodic.to_csv(self.periodic_cache_name(hash))
+        logger.debug(f"Cached file with hash: {hash!r}.")
 
     @classmethod
     def load_xlsx(cls, filepath: str, name: None | str = None) -> Self:
@@ -172,6 +177,7 @@ class GateData:
                 case ("Aperiodic", "0x800A") | ("Periodic", _):
                     df = cls.load_csv_section(body)
                     data[title] = df
+                    logger.debug(f"Loaded {title} section with {len(df)} rows.")
 
         missing_sections = set()
         if "Periodic" not in data:
@@ -193,6 +199,7 @@ class GateData:
             focus=False,
         )
         gate_data.save_cache(file_hash)
+
         return gate_data
 
     @classmethod
@@ -287,6 +294,7 @@ class GateData:
         """Trims periodic data to only include full strokes (returns a view)."""
         start_index = self.periodic.NormalizedTime.eq(0).idxmax()
         end_index = self.periodic.NormalizedTime[::-1].eq(0).idxmax() - 1
+        logger.debug(f"Averaging over {end_index + 1 - start_index} strokes.")
         return self.periodic.iloc[start_index : end_index + 1].reset_index(drop=True)
 
     @classmethod
