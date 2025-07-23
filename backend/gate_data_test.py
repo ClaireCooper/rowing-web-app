@@ -1,5 +1,4 @@
 import os.path
-import shutil
 import tempfile
 import textwrap
 from unittest.mock import Mock, patch
@@ -8,6 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from . import cache_utils
 from .gate_data import GateData
 
 
@@ -635,20 +635,6 @@ def test_column_cast_to_float(corrupt_test_folder: str, gate_data: GateData):
     GateData.assert_equal(expected_gate_data, gate_data)
 
 
-def test_hash_file_is_same_for_same_file(test_path: str):
-    assert GateData.hash_file(test_path) == GateData.hash_file(test_path)
-
-
-def test_hash_file_is_same_for_different_files_same_contents(test_path: str):
-    _, temp_filepath = tempfile.mkstemp(".xls")
-    shutil.copy2(test_path, temp_filepath)
-    assert GateData.hash_file(test_path) == GateData.hash_file(temp_filepath)
-
-
-def test_hash_file_is_different_for_different_files(test_path: str, extended_test_path: str):
-    assert GateData.hash_file(test_path) != GateData.hash_file(extended_test_path)
-
-
 def test_load_cache_miss(cache_test_folder: str):
     with patch("backend.config.UPLOAD_FOLDER", cache_test_folder):
         assert GateData.load_cache("no_hash", "name") is None
@@ -658,7 +644,7 @@ def test_load_cache_hit(cache_test_folder: str, gate_data: GateData):
     expected_gate_data = gate_data
     expected_gate_data.focus = False
     with patch("backend.config.UPLOAD_FOLDER", cache_test_folder):
-        cached_gate_data = GateData.load_cache("hash", "test_extended (2m-62m)")
+        cached_gate_data = GateData.load_cache("7" * 64, "test_extended (2m-62m)")
         assert cached_gate_data is not None
         GateData.assert_equal(expected_gate_data, cached_gate_data)
 
@@ -666,15 +652,15 @@ def test_load_cache_hit(cache_test_folder: str, gate_data: GateData):
 def test_save_cache_maintains_data(gate_data: GateData):
     tempdir = tempfile.mkdtemp()
     with patch("backend.config.UPLOAD_FOLDER", tempdir):
-        gate_data.save_cache(hash="hash")
-        cached_gate_data = GateData.load_cache("hash", gate_data.name)
+        gate_data.save_cache(hash="7" * 64)
+        cached_gate_data = GateData.load_cache("7" * 64, gate_data.name)
     assert cached_gate_data is not None
     GateData.assert_equal(gate_data, cached_gate_data)
 
 
 def test_save_occurs_after_miss(test_path: str):
     tempdir = tempfile.mkdtemp()
-    file_hash = GateData.hash_file(test_path)
+    file_hash = cache_utils.hash_file(test_path)
     with patch("backend.config.UPLOAD_FOLDER", tempdir):
         uncached_gate_data = GateData.load_xlsx(test_path)
         cached_gate_data = GateData.load_cache(file_hash, uncached_gate_data.name)
@@ -687,7 +673,7 @@ def test_cache_used_when_hit(extended_test_path: str, gate_data: GateData, cache
     expected_gate_data.focus = False
     with (
         patch("backend.config.UPLOAD_FOLDER", cache_test_folder),
-        patch.object(GateData, "hash_file", Mock(return_value="hash")),
+        patch("backend.cache_utils.hash_file", Mock(return_value="7" * 64)),
     ):
         cached_gate_data = GateData.load_xlsx(extended_test_path, name="test_extended (2m-62m)")
     assert cached_gate_data is not None

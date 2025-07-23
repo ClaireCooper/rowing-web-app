@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-import hashlib
 import inspect
 import io
 import os.path
@@ -13,7 +12,7 @@ from pandas.core.dtypes.common import is_float_dtype, is_integer_dtype, is_numer
 from scipy.interpolate import CubicSpline
 from strictly_typed_pandas import DataSet
 
-from . import config
+from . import cache_utils, config
 from .avg_stroke import AvgStroke
 from .config import logger
 from .piece_stats import PieceStats
@@ -109,14 +108,6 @@ class GateData:
         logger.debug(f"Created {type(self)}: {self}.")
 
     @classmethod
-    def hash_file(cls, filepath: str) -> str:
-        """Return a hash of the file contents.
-        Modified from https://stackoverflow.com/a/44873382.
-        """
-        with open(filepath, "rb", buffering=0) as f:
-            return hashlib.file_digest(f, "sha256").hexdigest()
-
-    @classmethod
     def periodic_cache_name(cls, hash: str) -> str:
         return os.path.join(config.UPLOAD_FOLDER, f"{hash}_periodic.csv")
 
@@ -152,7 +143,7 @@ class GateData:
             basename = os.path.basename(filepath)
             name, _ = os.path.splitext(basename)
 
-        file_hash = GateData.hash_file(filepath)
+        file_hash = cache_utils.hash_file(filepath)
         cached_gate_data = cls.load_cache(file_hash, name=name)
         if cached_gate_data is not None:
             return cached_gate_data
