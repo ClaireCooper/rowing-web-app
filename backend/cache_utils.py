@@ -15,6 +15,7 @@ def hash_file(filepath: str) -> str:
 
 
 def get_cached_hashes() -> set[str]:
+    """Find hashes of the files currently in the cache."""
     shared_hashes = []
     for suffix in ["aperiodic", "periodic"]:
         candidate_filepaths = glob(os.path.join(config.UPLOAD_FOLDER, f"*_{suffix}.csv"))

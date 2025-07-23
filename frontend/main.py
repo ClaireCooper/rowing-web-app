@@ -6,7 +6,7 @@ from flask import Blueprint, Request, flash, redirect, render_template, request,
 from werkzeug.datastructures import FileStorage
 from werkzeug.utils import secure_filename
 
-from backend import PieceInput, config, make_report
+from backend import PieceInput, cache_utils, config, make_report
 from backend.config import logger
 
 main_bp = Blueprint("main", __name__)
@@ -73,4 +73,5 @@ def main():
 
         return redirect(url_for(".main"))
 
-    return render_template("form.html")
+    file_hashes = list(cache_utils.get_cached_hashes())
+    return render_template("form.html", file_hashes=file_hashes)
