@@ -4,6 +4,7 @@ import os
 import subprocess
 import tempfile
 import textwrap
+import traceback
 from typing import Callable, ClassVar
 
 from ..avg_stroke import AvgStroke
@@ -196,11 +197,16 @@ class Report:
         """Run a shell command.
         Raises `RuntimeError` if exit code is non-zero."""
         logger.debug(f"Running command: {command}")
-        with subprocess.Popen(command, stdout=subprocess.PIPE) as process:
-            if process.stdout is not None:
-                logger.debug(process.stdout.read())
+        try:
+            with subprocess.Popen(command, stdout=subprocess.PIPE) as process:
+                if process.stdout is not None:
+                    logger.debug(process.stdout.read())
+            returned_successfully = process.returncode == 0
+        except OSError:
+            logger.error(traceback.format_exc())
+            returned_successfully = False
 
-        if process.returncode != 0:
+        if not returned_successfully:
             raise RuntimeError(
                 "Internal server error. Please contact the developers for assistance."
             )
