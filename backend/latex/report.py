@@ -7,6 +7,7 @@ import textwrap
 from typing import Callable, ClassVar
 
 from ..avg_stroke import AvgStroke
+from ..config import logger
 from ..piece_stats import PieceStats
 from ..report_info import ReportInfo
 from .graphic import Graphic
@@ -174,12 +175,14 @@ class Report:
         with open(temp_tex_handle, "w") as f:
             f.write(self.to_tex())
 
-        command = (
-            "pdflatex -interaction=nonstopmode "
-            f"'-output-directory={temp_dir}' "
-            f"-jobname '{self.pdf_name}' "
-            f"'{temp_tex_filename}'"
-        )
+        command = [
+            "pdflatex",
+            "-interaction=nonstopmode",
+            f"-output-directory={temp_dir}",
+            "-jobname",
+            f"{self.pdf_name}",
+            temp_tex_filename,
+        ]
 
         try:
             self.run_latex_command(command)
@@ -189,12 +192,15 @@ class Report:
         return os.path.join(temp_dir, self.pdf_name + ".pdf")
 
     @classmethod
-    def run_latex_command(cls, command: str) -> None:
+    def run_latex_command(cls, command: list[str]) -> None:
         """Run a shell command.
         Raises `RuntimeError` if exit code is non-zero."""
-        print(command)
-        tex_process = subprocess.run(command, shell=True)
-        if tex_process.returncode != 0:
+        logger.debug(f"Running command: {command}")
+        with subprocess.Popen(command, stdout=subprocess.PIPE) as process:
+            if process.stdout is not None:
+                logger.debug(process.stdout.read())
+
+        if process.returncode != 0:
             raise RuntimeError(
                 "Internal server error. Please contact the developers for assistance."
             )

@@ -2,6 +2,8 @@ from dataclasses import dataclass
 import os.path
 from typing import Self
 
+from .config import logger
+
 
 @dataclass(kw_only=True)
 class PieceInput:
@@ -21,6 +23,8 @@ class PieceInput:
                 "Start distance must be less than end distance. "
                 f"Got {self.start_distance:.0f}m -> {self.end_distance:.0f}m."
             )
+
+        logger.debug(f"Create {type(self)}: {self}.")
 
     @classmethod
     def from_str(cls, string: str) -> Self:
