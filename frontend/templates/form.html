@@ -65,6 +65,11 @@
                         accept=".xlsx"
                         required
                       />
+                      <input
+                        type="hidden"
+                        id="excelFile1Hash"
+                        name="excelFile1Hash"
+                      />
                       <div class="invalid-feedback">
                         Please select a valid .xlsx file.
                       </div>
@@ -164,6 +169,11 @@
                         name="excelFile2"
                         accept=".xlsx"
                         required
+                      />
+                      <input
+                        type="hidden"
+                        id="excelFile2Hash"
+                        name="excelFile2Hash"
                       />
                       <div class="invalid-feedback">
                         Please select a valid .xlsx file.
@@ -272,96 +282,117 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
     <script>
-      const known_hashes = '{{ ",".join(file_hashes) }}'.split(",");
-      document
-        .getElementById("distanceForm")
-        .addEventListener("submit", function (e) {
-          const form = this;
-          const fileInput1 = document.getElementById("excelFile1");
-          const fileInput2 = document.getElementById("excelFile2");
-          const startDistance1 = document.getElementById("startDistance1");
-          const endDistance1 = document.getElementById("endDistance1");
-          const startDistance2 = document.getElementById("startDistance2");
-          const endDistance2 = document.getElementById("endDistance2");
+      const knownHashes = '{{ ",".join(file_hashes) }}'.split(",");
+      let allowSubmission = false;
+      $("#distanceForm").submit(async function onFormSubmit(e) {
+        const form = this;
+        const fileInput1 = document.getElementById("excelFile1");
+        const fileInput2 = document.getElementById("excelFile2");
+        const startDistance1 = document.getElementById("startDistance1");
+        const endDistance1 = document.getElementById("endDistance1");
+        const startDistance2 = document.getElementById("startDistance2");
+        const endDistance2 = document.getElementById("endDistance2");
 
-          let isValid = true;
+        let isValid = true;
 
-          // Reset previous validation states
-          form.classList.remove("was-validated");
-          [
-            fileInput1,
-            fileInput2,
-            startDistance1,
-            endDistance1,
-            startDistance2,
-            endDistance2,
-          ].forEach((input) => {
-            input.classList.remove("is-invalid");
-          });
+        // Reset previous validation states
+        form.classList.remove("was-validated");
+        [
+          fileInput1,
+          fileInput2,
+          startDistance1,
+          endDistance1,
+          startDistance2,
+          endDistance2,
+        ].forEach((input) => {
+          input.classList.remove("is-invalid");
+        });
 
-          // Validate files
-          function validateFile(input) {
-            if (!input.files.length) {
+        // Validate files
+        function validateFile(input) {
+          if (!input.files.length) {
+            input.classList.add("is-invalid");
+            return false;
+          } else {
+            const file = input.files[0];
+            if (!file.name.toLowerCase().endsWith(".xlsx")) {
               input.classList.add("is-invalid");
               return false;
-            } else {
-              const file = input.files[0];
-              if (!file.name.toLowerCase().endsWith(".xlsx")) {
-                input.classList.add("is-invalid");
-                return false;
-              }
             }
-            return true;
+          }
+          return true;
+        }
+
+        // Validate distances
+        function validateDistancePair(startInput, endInput) {
+          let pairValid = true;
+
+          if (!startInput.value || startInput.value === "") {
+            startInput.classList.add("is-invalid");
+            pairValid = false;
           }
 
-          // Validate distances
-          function validateDistancePair(startInput, endInput) {
-            let pairValid = true;
+          if (!endInput.value || endInput.value === "") {
+            endInput.classList.add("is-invalid");
+            pairValid = false;
+          }
 
-            if (!startInput.value || startInput.value === "") {
-              startInput.classList.add("is-invalid");
-              pairValid = false;
-            }
+          if (startInput.value && endInput.value) {
+            const start = parseFloat(startInput.value);
+            const end = parseFloat(endInput.value);
 
-            if (!endInput.value || endInput.value === "") {
+            if (start >= end) {
               endInput.classList.add("is-invalid");
+              endInput.parentElement.classList.add("is-invalid");
               pairValid = false;
             }
-
-            if (startInput.value && endInput.value) {
-              const start = parseFloat(startInput.value);
-              const end = parseFloat(endInput.value);
-
-              if (start >= end) {
-                endInput.classList.add("is-invalid");
-                endInput.parentElement.classList.add("is-invalid");
-                pairValid = false;
-              }
-              if (start < 0) {
-                startInput.classList.add("is-invalid");
-                startInput.parentElement.classList.add("is-invalid");
-                pairValid = false;
-              }
+            if (start < 0) {
+              startInput.classList.add("is-invalid");
+              startInput.parentElement.classList.add("is-invalid");
+              pairValid = false;
             }
-
-            return pairValid;
           }
 
-          // Validate all inputs
-          isValid = validateFile(fileInput1) && isValid;
-          isValid = validateFile(fileInput2) && isValid;
-          isValid =
-            validateDistancePair(startDistance1, endDistance1) && isValid;
-          isValid =
-            validateDistancePair(startDistance2, endDistance2) && isValid;
+          return pairValid;
+        }
 
-          if (isValid) {
-            $("#submit").hide();
-            $("#loadingBox").show();
-          } else {
-            e.preventDefault();
-          }
-        });
+        // Validate all inputs
+        isValid = validateFile(fileInput1) && isValid;
+        isValid = validateFile(fileInput2) && isValid;
+        isValid = validateDistancePair(startDistance1, endDistance1) && isValid;
+        isValid = validateDistancePair(startDistance2, endDistance2) && isValid;
+
+        e.preventDefault();
+        if (isValid) {
+          $("#distanceForm").unbind("submit");
+          $("#submit").hide();
+          $("#loadingBox").show();
+          await replaceCachedFileWithHash(
+            $("#excelFile1"),
+            $("#excelFile1Hash"),
+          );
+          await replaceCachedFileWithHash(
+            $("#excelFile2"),
+            $("#excelFile2Hash"),
+          );
+          $("#submit").click();
+        }
+      });
+
+      async function replaceCachedFileWithHash(fileInput, fileHashInput) {
+        const hash = await hashFile(fileInput.prop("files")[0]);
+        if (knownHashes.includes(hash)) {
+          fileInput.val("");
+          fileHashInput.val(hash);
+        }
+      }
+
+      async function hashFile(file) {
+        const array_buffer = await file.arrayBuffer();
+        const hashBuffer = await crypto.subtle.digest("SHA-256", array_buffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
 
       // Real-time validation for distance comparison
       function validateDistances(startId, endId) {
