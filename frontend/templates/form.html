@@ -41,7 +41,7 @@
               <form
                 method="POST"
                 enctype="multipart/form-data"
-                id="distanceForm"
+                id="distance_form"
                 novalidate
               >
                 <div class="row">
@@ -49,7 +49,7 @@
                     <h5 class="mb-3">Piece 1</h5>
 
                     <div class="mb-3">
-                      <label for="excelFile1" class="form-label"
+                      <label for="excel_file1" class="form-label"
                         >Excel File (.xlsx)
                         <span
                           data-bs-toggle="tooltip"
@@ -60,15 +60,15 @@
                       <input
                         type="file"
                         class="form-control"
-                        id="excelFile1"
-                        name="excelFile1"
+                        id="excel_file1"
+                        name="excel_file1"
                         accept=".xlsx"
                         required
                       />
                       <input
                         type="hidden"
-                        id="excelFile1Hash"
-                        name="excelFile1Hash"
+                        id="excel_file1_hash"
+                        name="excel_file1_hash"
                       />
                       <div class="invalid-feedback">
                         Please select a valid .xlsx file.
@@ -88,15 +88,15 @@
                       </div>
                       <div class="row">
                         <div class="col-md">
-                          <label for="startDistance1" class="form-label"
+                          <label for="start_distance1" class="form-label"
                             >Start Distance</label
                           >
                           <div class="input-group">
                             <input
                               type="number"
                               class="form-control"
-                              id="startDistance1"
-                              name="startDistance1"
+                              id="start_distance1"
+                              name="start_distance1"
                               step="1"
                               min="0"
                               required
@@ -111,15 +111,15 @@
                         </div>
 
                         <div class="col-md">
-                          <label for="endDistance1" class="form-label"
+                          <label for="end_distance1" class="form-label"
                             >End Distance</label
                           >
                           <div class="input-group">
                             <input
                               type="number"
                               class="form-control"
-                              id="endDistance1"
-                              name="endDistance1"
+                              id="end_distance1"
+                              name="end_distance1"
                               step="1"
                               min="0"
                               required
@@ -154,7 +154,7 @@
                     <h5 class="mb-3">Piece 2</h5>
 
                     <div class="mb-3">
-                      <label for="excelFile2" class="form-label"
+                      <label for="excel_file2" class="form-label"
                         >Excel File (.xlsx)
                         <span
                           data-bs-toggle="tooltip"
@@ -165,20 +165,20 @@
                       <input
                         type="file"
                         class="form-control"
-                        id="excelFile2"
-                        name="excelFile2"
+                        id="excel_file2"
+                        name="excel_file2"
                         accept=".xlsx"
                         required
                       />
                       <input
                         type="hidden"
-                        id="excelFile2Hash"
-                        name="excelFile2Hash"
+                        id="excel_file2_hash"
+                        name="excel_file2_hash"
                       />
                       <div class="invalid-feedback">
                         Please select a valid .xlsx file.
                       </div>
-                      <small id="File2HelpBlock" class="form-text text-muted">
+                      <small id="file2help_block" class="form-text text-muted">
                       </small>
                     </div>
                     <div class="mb-2">
@@ -193,15 +193,15 @@
                     </div>
                     <div class="row">
                       <div class="col-md">
-                        <label for="startDistance2" class="form-label"
+                        <label for="start_distance2" class="form-label"
                           >Start Distance</label
                         >
                         <div class="input-group">
                           <input
                             type="number"
                             class="form-control"
-                            id="startDistance2"
-                            name="startDistance2"
+                            id="start_distance2"
+                            name="start_distance2"
                             step="1"
                             min="0"
                             required
@@ -216,15 +216,15 @@
                       </div>
 
                       <div class="col-md">
-                        <label for="endDistance2" class="form-label"
+                        <label for="end_distance2" class="form-label"
                           >End Distance
                         </label>
                         <div class="input-group">
                           <input
                             type="number"
                             class="form-control"
-                            id="endDistance2"
-                            name="endDistance2"
+                            id="end_distance2"
+                            name="end_distance2"
                             step="1"
                             min="0"
                             required
@@ -259,7 +259,7 @@
                     Generate PDF
                   </button>
                   <div
-                    id="loadingBox"
+                    id="loading_box"
                     class="text-center my-4"
                     style="display: none"
                   >
@@ -282,34 +282,34 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
     <script>
-      const knownHashes = '{{ ",".join(file_hashes) }}'.split(",");
-      let allowSubmission = false;
-      $("#distanceForm").submit(async function onFormSubmit(e) {
+      const known_hashes = '{{ ",".join(file_hashes) }}'.split(",");
+      let allow_submission = false;
+      $("#distance_form").submit(async function onFormSubmit(e) {
         const form = this;
-        const fileInput1 = document.getElementById("excelFile1");
-        const fileInput2 = document.getElementById("excelFile2");
-        const startDistance1 = document.getElementById("startDistance1");
-        const endDistance1 = document.getElementById("endDistance1");
-        const startDistance2 = document.getElementById("startDistance2");
-        const endDistance2 = document.getElementById("endDistance2");
+        const file_input1 = document.getElementById("excel_file1");
+        const file_input2 = document.getElementById("excel_file2");
+        const start_distance1 = document.getElementById("start_distance1");
+        const end_distance1 = document.getElementById("end_distance1");
+        const start_distance2 = document.getElementById("start_distance2");
+        const end_distance2 = document.getElementById("end_distance2");
 
-        let isValid = true;
+        let is_valid = true;
 
         // Reset previous validation states
         form.classList.remove("was-validated");
         [
-          fileInput1,
-          fileInput2,
-          startDistance1,
-          endDistance1,
-          startDistance2,
-          endDistance2,
+          file_input1,
+          file_input2,
+          start_distance1,
+          end_distance1,
+          start_distance2,
+          end_distance2,
         ].forEach((input) => {
           input.classList.remove("is-invalid");
         });
 
         // Validate files
-        function validateFile(input) {
+        function validate_file(input) {
           if (!input.files.length) {
             input.classList.add("is-invalid");
             return false;
@@ -324,131 +324,138 @@
         }
 
         // Validate distances
-        function validateDistancePair(startInput, endInput) {
-          let pairValid = true;
+        function validate_distance_pair(start_input, end_input) {
+          let pair_valid = true;
 
-          if (!startInput.value || startInput.value === "") {
-            startInput.classList.add("is-invalid");
-            pairValid = false;
+          if (!start_input.value || start_input.value === "") {
+            start_input.classList.add("is-invalid");
+            pair_valid = false;
           }
 
-          if (!endInput.value || endInput.value === "") {
-            endInput.classList.add("is-invalid");
-            pairValid = false;
+          if (!end_input.value || end_input.value === "") {
+            end_input.classList.add("is-invalid");
+            pair_valid = false;
           }
 
-          if (startInput.value && endInput.value) {
-            const start = parseFloat(startInput.value);
-            const end = parseFloat(endInput.value);
+          if (start_input.value && end_input.value) {
+            const start = parseFloat(start_input.value);
+            const end = parseFloat(end_input.value);
 
             if (start >= end) {
-              endInput.classList.add("is-invalid");
-              endInput.parentElement.classList.add("is-invalid");
-              pairValid = false;
+              end_input.classList.add("is-invalid");
+              end_input.parentElement.classList.add("is-invalid");
+              pair_valid = false;
             }
             if (start < 0) {
-              startInput.classList.add("is-invalid");
-              startInput.parentElement.classList.add("is-invalid");
-              pairValid = false;
+              start_input.classList.add("is-invalid");
+              start_input.parentElement.classList.add("is-invalid");
+              pair_valid = false;
             }
           }
 
-          return pairValid;
+          return pair_valid;
         }
 
         // Validate all inputs
-        isValid = validateFile(fileInput1) && isValid;
-        isValid = validateFile(fileInput2) && isValid;
-        isValid = validateDistancePair(startDistance1, endDistance1) && isValid;
-        isValid = validateDistancePair(startDistance2, endDistance2) && isValid;
+        is_valid = validate_file(file_input1) && is_valid;
+        is_valid = validate_file(file_input2) && is_valid;
+        is_valid =
+          validate_distance_pair(start_distance1, end_distance1) && is_valid;
+        is_valid =
+          validate_distance_pair(start_distance2, end_distance2) && is_valid;
 
         e.preventDefault();
-        if (isValid) {
-          $("#distanceForm").unbind("submit");
+        if (is_valid) {
+          $("#distance_form").unbind("submit");
           $("#submit").hide();
-          $("#loadingBox").show();
-          await replaceCachedFileWithHash(
-            $("#excelFile1"),
-            $("#excelFile1Hash"),
+          $("#loading_box").show();
+          await replace_cached_file_with_hash(
+            $("#excel_file1"),
+            $("#excel_file1_hash"),
           );
-          await replaceCachedFileWithHash(
-            $("#excelFile2"),
-            $("#excelFile2Hash"),
+          await replace_cached_file_with_hash(
+            $("#excel_file2"),
+            $("#excel_file2_hash"),
           );
           $("#submit").click();
         }
       });
 
-      async function replaceCachedFileWithHash(fileInput, fileHashInput) {
-        const hash = await hashFile(fileInput.prop("files")[0]);
-        if (knownHashes.includes(hash)) {
-          fileInput.val("");
-          fileHashInput.val(hash);
+      async function replace_cached_file_with_hash(
+        file_input,
+        file_hash_input,
+      ) {
+        const hash = await hash_file(file_input.prop("files")[0]);
+        if (known_hashes.includes(hash)) {
+          file_input.val("");
+          file_hash_input.val(hash);
         }
       }
 
-      async function hashFile(file) {
+      async function hash_file(file) {
         const array_buffer = await file.arrayBuffer();
-        const hashBuffer = await crypto.subtle.digest("SHA-256", array_buffer);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+        const hash_buffer = await crypto.subtle.digest("SHA-256", array_buffer);
+        const hash_array = Array.from(new Uint8Array(hash_buffer));
+        return hash_array.map((b) => b.toString(16).padStart(2, "0")).join("");
       }
 
       // Real-time validation for distance comparison
-      function validateDistances(startId, endId) {
-        const startDistance = document.getElementById(startId);
-        const endDistance = document.getElementById(endId);
+      function validate_distances(start_id, end_id) {
+        const start_distance = document.getElementById(start_id);
+        const end_distance = document.getElementById(end_id);
 
-        if (startDistance.value && endDistance.value) {
-          const start = parseFloat(startDistance.value);
-          const end = parseFloat(endDistance.value);
+        if (start_distance.value && end_distance.value) {
+          const start = parseFloat(start_distance.value);
+          const end = parseFloat(end_distance.value);
 
           if (start >= end) {
-            endDistance.classList.add("is-invalid");
-            endDistance.parentElement.classList.add("is-invalid");
+            end_distance.classList.add("is-invalid");
+            end_distance.parentElement.classList.add("is-invalid");
           } else {
-            endDistance.classList.remove("is-invalid");
-            endDistance.parentElement.classList.remove("is-invalid");
+            end_distance.classList.remove("is-invalid");
+            end_distance.parentElement.classList.remove("is-invalid");
           }
           if (start < 0) {
-            startDistance.classList.add("is-invalid");
-            startDistance.parentElement.classList.add("is-invalid");
+            start_distance.classList.add("is-invalid");
+            start_distance.parentElement.classList.add("is-invalid");
           } else {
-            startDistance.classList.remove("is-invalid");
-            startDistance.parentElement.classList.remove("is-invalid");
+            start_distance.classList.remove("is-invalid");
+            start_distance.parentElement.classList.remove("is-invalid");
           }
         }
       }
 
       // Add event listeners for real-time validation
       document
-        .getElementById("startDistance1")
+        .getElementById("start_distance1")
         .addEventListener("input", () =>
-          validateDistances("startDistance1", "endDistance1"),
+          validate_distances("start_distance1", "end_distance1"),
         );
       document
-        .getElementById("endDistance1")
+        .getElementById("end_distance1")
         .addEventListener("input", () =>
-          validateDistances("startDistance1", "endDistance1"),
+          validate_distances("start_distance1", "end_distance1"),
         );
       document
-        .getElementById("startDistance2")
+        .getElementById("start_distance2")
         .addEventListener("input", () =>
-          validateDistances("startDistance2", "endDistance2"),
+          validate_distances("start_distance2", "end_distance2"),
         );
       document
-        .getElementById("endDistance2")
+        .getElementById("end_distance2")
         .addEventListener("input", () =>
-          validateDistances("startDistance2", "endDistance2"),
+          validate_distances("start_distance2", "end_distance2"),
         );
 
       $(document).ready(function () {
-        var tooltipTriggerList = [].slice.call(
+        var tooltip_trigger_list = [].slice.call(
           document.querySelectorAll('[data-bs-toggle="tooltip"]'),
         );
-        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-          return new bootstrap.Tooltip(tooltipTriggerEl);
-        });
+        var tooltip_list = tooltip_trigger_list.map(
+          function (tooltip_trigger_el) {
+            return new bootstrap.Tooltip(tooltip_trigger_el);
+          },
+        );
       });
     </script>
   </body>

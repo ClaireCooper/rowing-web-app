@@ -37,14 +37,14 @@ def read_request(request: Request) -> list[PieceInput]:
     """Parse raw request into `PieceInput`.
     May raise errors."""
 
-    start_distance1 = float(request.form["startDistance1"])
-    end_distance1 = float(request.form["endDistance1"])
-    start_distance2 = float(request.form["startDistance2"])
-    end_distance2 = float(request.form["endDistance2"])
+    start_distance1 = float(request.form["start_distance1"])
+    end_distance1 = float(request.form["end_distance1"])
+    start_distance2 = float(request.form["start_distance2"])
+    end_distance2 = float(request.form["end_distance2"])
     logger.warning([request.form["excelFile1Hash"], request.form["excelFile2Hash"]])
 
-    file1 = request.files["excelFile1"]
-    file2 = request.files["excelFile2"]
+    file1 = request.files["excel_file1"]
+    file2 = request.files["excel_file2"]
 
     if not (allowed_file(file1.filename) and allowed_file(file2.filename)):
         raise ValueError("Please upload valid .xlsx files only.")
