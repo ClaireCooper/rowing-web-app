@@ -7,6 +7,7 @@ from werkzeug.datastructures import FileStorage
 from werkzeug.utils import secure_filename
 
 from backend import PieceInput, config, make_report
+from backend.config import logger
 
 main_bp = Blueprint("main", __name__)
 
@@ -63,10 +64,11 @@ def main():
         try:
             piece_inputs = read_request(request)
             report_path = make_report(piece_inputs)
+            logger.debug(f"Sending file {report_path}.")
             return send_file(report_path)
 
         except Exception as e:
-            print(traceback.format_exc())
+            logger.error(traceback.format_exc())
             flash(f"Error: {str(e)}", "error")
 
         return redirect(url_for(".main"))
