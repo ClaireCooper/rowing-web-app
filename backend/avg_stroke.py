@@ -80,6 +80,8 @@ class AvgStroke:
         """Find angle in degrees where acceleration is zero by interpolating points either side."""
         positive_accel = df.loc[df.Accel > 0]
         non_positive_accel = df.loc[df.Accel <= 0]
+        if len(positive_accel) == 0 or len(non_positive_accel) == 0:
+            return np.nan
         smallest_positive_accel_idx = positive_accel.Accel.idxmin()
         largest_non_positive_accel_idx = non_positive_accel.Accel.idxmax()
         smallest_positive_accel_row = df.loc[smallest_positive_accel_idx]
