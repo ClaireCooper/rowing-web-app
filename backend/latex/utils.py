@@ -27,7 +27,7 @@ def escape_special_characters(text: str) -> Latex:
     regex = re.compile(
         "|".join(re.escape(str(key)) for key in sorted(conv.keys(), key=lambda item: -len(item)))
     )
-    return regex.sub(lambda match: conv[match.group()], text)
+    return regex.sub(lambda match: conv[match.group()] + r"\allowbreak{}", text)
 
 
 def bold(text: Latex) -> Latex:

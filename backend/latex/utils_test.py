@@ -6,10 +6,10 @@ from .utils import Latex, bold, bold_list, escape_special_characters
 @pytest.mark.parametrize(
     "text, escaped",
     [
-        ("test_file", r"test\_file"),
+        ("test_file", r"test\_\allowbreak{}file"),
         (
             r"a&b%c$d#e{}f~g^h\i<>__",
-            r"a\&b\%c\$d\#e\{\}f\textasciitilde{}g\^{}h\textbackslash{}i\textless{}\textgreater{}\_\_",
+            r"a\&\allowbreak{}b\%\allowbreak{}c\$\allowbreak{}d\#\allowbreak{}e\{\allowbreak{}\}\allowbreak{}f\textasciitilde{}\allowbreak{}g\^{}\allowbreak{}h\textbackslash{}\allowbreak{}i\textless{}\allowbreak{}\textgreater{}\allowbreak{}\_\allowbreak{}\_\allowbreak{}",
         ),
     ],
 )
@@ -35,7 +35,10 @@ def test_bold(text: Latex, expected: Latex):
     [
         ([], []),
         (["a"], [r"\textbf{a}"]),
-        (["a", r"hello\_world"], [r"\textbf{a}", r"\textbf{hello\_world}"]),
+        (
+            ["a", r"hello\_\allowbreak{}world"],
+            [r"\textbf{a}", r"\textbf{hello\_\allowbreak{}world}"],
+        ),
     ],
 )
 def test_bold_list(values: list[Latex], expected: list[Latex]):
