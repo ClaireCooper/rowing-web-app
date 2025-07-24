@@ -258,22 +258,22 @@
                   <button type="submit" class="btn btn-primary" id="submit">
                     Generate PDF
                   </button>
-                  <div
-                    id="loading_box"
-                    class="text-center my-4"
-                    style="display: none"
-                  >
-                    <p class="mb-2">Loading...</p>
-                    <div class="img-fluid">
-                      <img
-                        src="{{ url_for('static', filename='loading.gif') }}"
-                        alt="Loading..."
-                        height="150"
-                      />
-                    </div>
-                  </div>
                 </div>
               </form>
+              <div
+                id="loading_box"
+                class="text-center my-4"
+                style="display: none"
+              >
+                <p class="mb-2">Loading...</p>
+                <div class="img-fluid">
+                  <img
+                    src="{{ url_for('static', filename='loading.gif') }}"
+                    alt="Loading..."
+                    style="max-width: 100%"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -371,8 +371,8 @@
 
         e.preventDefault();
         if (is_valid) {
+          $("#distance_form").hide();
           $("#distance_form").unbind("submit");
-          $("#submit").hide();
           $("#loading_box").show();
           await replace_cached_file_with_hash(
             $("#excel_file1"),
