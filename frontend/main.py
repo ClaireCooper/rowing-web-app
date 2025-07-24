@@ -19,16 +19,7 @@ def allowed_file(filename: None | str) -> bool:
 def load_file(
     file: FileStorage, hash: str, start_distance: float, end_distance: float
 ) -> PieceInput:
-    if file.filename is None:
-        hash, name = hash.split("/")
-        return PieceInput(
-            id=hash,
-            name=name,
-            input_type="hash",
-            start_distance=start_distance,
-            end_distance=end_distance,
-        )
-    else:
+    if file.filename:
         basename = os.path.basename(file.filename)
         name, _ = os.path.splitext(basename)
 
@@ -41,6 +32,16 @@ def load_file(
             start_distance=start_distance,
             end_distance=end_distance,
             input_type="file",
+        )
+    else:
+        hash, basename = hash.split("/")
+        name, _ = os.path.splitext(basename)
+        return PieceInput(
+            id=hash,
+            name=name,
+            input_type="hash",
+            start_distance=start_distance,
+            end_distance=end_distance,
         )
 
 

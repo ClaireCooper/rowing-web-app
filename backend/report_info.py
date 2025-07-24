@@ -18,9 +18,13 @@ class ReportInfo:
     focus_distance_range: tuple[float, float]
 
     @classmethod
-    def load_xlsx(cls, piece_input: PieceInput) -> Self:
+    def load_piece_input(cls, piece_input: PieceInput) -> Self:
         """Generate `ReportInfo` from Excel spreadsheet, generating stats and averaging strokes."""
-        gate_data = GateData.load_xlsx(piece_input.id, name=piece_input.name)
+        match piece_input.input_type:
+            case "file":
+                gate_data = GateData.load_xlsx(piece_input.id, name=piece_input.name)
+            case "hash":
+                gate_data = GateData.load_hash(piece_input.id, name=piece_input.name)
         focus_gate_data = gate_data.trim_to_distance(
             start_distance=piece_input.start_distance, end_distance=piece_input.end_distance
         )

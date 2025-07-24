@@ -391,9 +391,10 @@
         file_input,
         file_hash_input,
       ) {
-        const hash = await hash_file(file_input.prop("files")[0]);
+        const file = file_input.prop("files")[0];
+        const hash = await hash_file(file);
         if (known_hashes.includes(hash)) {
-          file_hash_input.val(hash + "/" + file_input.val());
+          file_hash_input.val(hash + "/" + file.name);
           file_input.val("");
         } else {
           known_hashes.push(hash);

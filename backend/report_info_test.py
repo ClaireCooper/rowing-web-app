@@ -18,7 +18,7 @@ def test_load_xlsx(
         end_distance=end_distance,
         input_type="file",
     )
-    report_info = ReportInfo.load_xlsx(piece_input)
+    report_info = ReportInfo.load_piece_input(piece_input)
 
     ReportInfo.assert_equal(expected_report_info, report_info)
 
@@ -43,6 +43,6 @@ def test_load_xlsx_with_name(
         end_distance=end_distance,
         input_type="file",
     )
-    report_info = ReportInfo.load_xlsx(piece_input)
+    report_info = ReportInfo.load_piece_input(piece_input)
 
     ReportInfo.assert_equal(expected_report_info, report_info)
