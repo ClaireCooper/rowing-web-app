@@ -380,8 +380,8 @@ class GateData:
         max_distance = periodic_df.Distance.max()
         if end_distance > max_distance + 1.0:
             raise ValueError(
-                "End distance is past the end of the piece. ",
-                f"Piece is {max_distance:.1f}m, end distance is {end_distance:.0f}m.",
+                "End distance is past the end of the piece. "
+                f"Piece is {max_distance:.1f}m, end distance is {end_distance:.0f}m."
             )
         return periodic_df.loc[
             (start_distance <= periodic_df.Distance) & (periodic_df.Distance <= end_distance)
