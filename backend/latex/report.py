@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from functools import cached_property
+from glob import glob
 import os
 import subprocess
 import tempfile
@@ -181,7 +182,7 @@ class Report:
             "-interaction=nonstopmode",
             f"-output-directory={temp_dir}",
             "-jobname",
-            f"{self.pdf_name}",
+            self.pdf_name,
             temp_tex_filename,
         ]
 
@@ -190,7 +191,15 @@ class Report:
         finally:
             os.remove(temp_tex_filename)
 
-        return os.path.join(temp_dir, self.pdf_name + ".pdf")
+        filenames = glob(os.path.join(temp_dir, self.pdf_name + ".pdf"))
+        if len(filenames) != 1:
+            filenames = glob(os.path.join(temp_dir, "*.pdf"))
+        if len(filenames) != 1:
+            logger.debug(f"Multiple PDFs: {filenames}.")
+            raise ValueError("Error generating PDF. Please, check the filenames you used.")
+        [filename] = filenames
+        logger.debug(f"Generated PDF: '{os.path.basename(filename)}'.")
+        return filename
 
     @classmethod
     def run_latex_command(cls, command: list[str]) -> None:
