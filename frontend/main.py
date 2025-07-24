@@ -34,7 +34,7 @@ def load_file(
             input_type="file",
         )
     else:
-        hash, basename = hash.split("/")
+        hash, basename = hash.split("/", maxsplit=1)
         name, _ = os.path.splitext(basename)
         return PieceInput(
             id=hash,
