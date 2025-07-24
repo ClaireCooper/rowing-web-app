@@ -12,25 +12,36 @@ from backend.config import logger
 main_bp = Blueprint("main", __name__)
 
 
-def allowed_file(filename: str) -> bool:
-    return os.path.splitext(filename)[1] in config.ALLOWED_EXTENSIONS
+def allowed_file(filename: None | str) -> bool:
+    return not filename or os.path.splitext(filename)[1] in config.ALLOWED_EXTENSIONS
 
 
-def load_file(file: FileStorage, start_distance: float, end_distance: float) -> PieceInput:
-    assert file.filename is not None
-    filename = secure_filename(file.filename)
-    _, filepath = tempfile.mkstemp(suffix=filename, dir=config.UPLOAD_FOLDER)
-    file.save(filepath)
+def load_file(
+    file: FileStorage, hash: str, start_distance: float, end_distance: float
+) -> PieceInput:
+    if file.filename is None:
+        hash, name = hash.split("/")
+        return PieceInput(
+            id=hash,
+            name=name,
+            input_type="hash",
+            start_distance=start_distance,
+            end_distance=end_distance,
+        )
+    else:
+        basename = os.path.basename(file.filename)
+        name, _ = os.path.splitext(basename)
 
-    basename = os.path.basename(file.filename)
-    name, _ = os.path.splitext(basename)
-
-    return PieceInput(
-        name=name,
-        filename=filepath,
-        start_distance=start_distance,
-        end_distance=end_distance,
-    )
+        filename = secure_filename(file.filename)
+        _, filepath = tempfile.mkstemp(suffix=filename, dir=config.UPLOAD_FOLDER)
+        file.save(filepath)
+        return PieceInput(
+            name=name,
+            id=filepath,
+            start_distance=start_distance,
+            end_distance=end_distance,
+            input_type="file",
+        )
 
 
 def read_request(request: Request) -> list[PieceInput]:
@@ -39,9 +50,10 @@ def read_request(request: Request) -> list[PieceInput]:
 
     start_distance1 = float(request.form["start_distance1"])
     end_distance1 = float(request.form["end_distance1"])
+    hash1 = request.form["excel_file1_hash"]
     start_distance2 = float(request.form["start_distance2"])
     end_distance2 = float(request.form["end_distance2"])
-    logger.warning([request.form["excel_file1_hash"], request.form["excel_file2_hash"]])
+    hash2 = request.form["excel_file2_hash"]
 
     file1 = request.files["excel_file1"]
     file2 = request.files["excel_file2"]
@@ -50,10 +62,10 @@ def read_request(request: Request) -> list[PieceInput]:
         raise ValueError("Please upload valid .xlsx files only.")
 
     piece_inputs = [
-        load_file(file, start_distance, end_distance)
-        for file, start_distance, end_distance in [
-            (file1, start_distance1, end_distance1),
-            (file2, start_distance2, end_distance2),
+        load_file(file, hash, start_distance, end_distance)
+        for file, hash, start_distance, end_distance in [
+            (file1, hash1, start_distance1, end_distance1),
+            (file2, hash2, start_distance2, end_distance2),
         ]
     ]
     return piece_inputs

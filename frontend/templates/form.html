@@ -298,7 +298,6 @@
           e.preventDefault();
           return;
         }
-        submitted = true;
 
         // Reset previous validation states
         form.classList.remove("was-validated");
@@ -371,6 +370,7 @@
 
         e.preventDefault();
         if (is_valid) {
+          submitted = true;
           $("#distance_form").hide();
           $("#distance_form").unbind("submit");
           $("#loading_box").show();
@@ -393,8 +393,8 @@
       ) {
         const hash = await hash_file(file_input.prop("files")[0]);
         if (known_hashes.includes(hash)) {
+          file_hash_input.val(hash + "/" + file_input.val());
           file_input.val("");
-          file_hash_input.val(hash);
         } else {
           known_hashes.push(hash);
         }

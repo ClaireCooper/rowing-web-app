@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 import os.path
-from typing import Self
+from typing import Literal, Self
 
 from .config import logger
 
@@ -8,7 +8,8 @@ from .config import logger
 @dataclass(kw_only=True)
 class PieceInput:
     name: str
-    filename: str
+    input_type: Literal["hash", "file"]
+    id: str
     start_distance: float
     end_distance: float
 
@@ -34,5 +35,9 @@ class PieceInput:
         basename = os.path.basename(filename)
         name, _ = os.path.splitext(basename)
         return cls(
-            filename=filename, start_distance=float(start), end_distance=float(end), name=name
+            id=filename,
+            start_distance=float(start),
+            end_distance=float(end),
+            name=name,
+            input_type="file",
         )

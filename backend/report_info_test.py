@@ -12,10 +12,11 @@ def test_load_xlsx(
     end_distance = 61.80
 
     piece_input = PieceInput(
-        filename=extended_test_path,
+        id=extended_test_path,
         name="test_extended",
         start_distance=start_distance,
         end_distance=end_distance,
+        input_type="file",
     )
     report_info = ReportInfo.load_xlsx(piece_input)
 
@@ -36,10 +37,11 @@ def test_load_xlsx_with_name(
     end_distance = 61.80
 
     piece_input = PieceInput(
-        filename=extended_test_path,
+        id=extended_test_path,
         name="Bob",
         start_distance=start_distance,
         end_distance=end_distance,
+        input_type="file",
     )
     report_info = ReportInfo.load_xlsx(piece_input)
 
