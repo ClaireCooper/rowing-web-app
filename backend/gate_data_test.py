@@ -678,3 +678,21 @@ def test_cache_used_when_hit(extended_test_path: str, gate_data: GateData, cache
         cached_gate_data = GateData.load_xlsx(extended_test_path, name="test_extended (2m-62m)")
     assert cached_gate_data is not None
     GateData.assert_equal(expected_gate_data, cached_gate_data)
+
+
+def test_load_hash(gate_data: GateData, extended_test_path: str, cache_test_folder: str):
+    expected_gate_data = gate_data
+    expected_gate_data.focus = False
+    with patch("backend.config.UPLOAD_FOLDER", cache_test_folder):
+        cached_gate_data = GateData.load_hash("7" * 64, name="test_extended (2m-62m)")
+    GateData.assert_equal(expected_gate_data, cached_gate_data)
+
+
+def test_load_hash_raises_value_error_with_invalid_cache(cache_test_folder: str):
+    with (
+        patch("backend.config.UPLOAD_FOLDER", cache_test_folder),
+        pytest.raises(
+            ValueError, match=r"Error .* 'test_extended \(2m\-62m\)\.xlsx'\. .*try again"
+        ),
+    ):
+        GateData.load_hash("1" * 64, name="test_extended (2m-62m)")

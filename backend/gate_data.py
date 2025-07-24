@@ -137,6 +137,16 @@ class GateData:
         logger.debug(f"Cached file with hash: {hash!r}.")
 
     @classmethod
+    def load_hash(cls, file_hash: str, name: str) -> Self:
+        gate_data = cls.load_cache(file_hash, name=name)
+        if gate_data is None:
+            raise ValueError(
+                f"Error uploading '{name}.xlsx'. "
+                "Please, try again (or email the developers or repeated failure)."
+            )
+        return gate_data
+
+    @classmethod
     def load_xlsx(cls, filepath: str, name: None | str = None) -> Self:
         """Load `GateData` from Excel spreadsheet exported from PowerLine."""
         if name is None:
