@@ -395,6 +395,8 @@
         if (known_hashes.includes(hash)) {
           file_input.val("");
           file_hash_input.val(hash);
+        } else {
+          known_hashes.push(hash);
         }
       }
 
