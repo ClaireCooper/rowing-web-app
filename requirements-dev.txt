@@ -1,3 +1,4 @@
 -r requirements.txt
+git+https://github.com/George-Ogden/dbg.git
 pre-commit
 pytest
