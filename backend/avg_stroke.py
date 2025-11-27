@@ -2,7 +2,7 @@ import dataclasses
 from dataclasses import dataclass
 from functools import cached_property
 import textwrap
-from typing import Self
+from typing import ClassVar, Self
 
 from matplotlib import pyplot as plt
 from matplotlib.axes import Axes
@@ -24,11 +24,67 @@ class AvgStrokeSchema:
 
 
 @dataclass
+class FigureGraphConfig:
+    x: str
+    y: str
+    wrap: bool
+    repeat: int
+    label_x: bool
+    label_y: bool
+
+
+@dataclass
 class AvgStroke:
     df: DataSet[AvgStrokeSchema]
     _: dataclasses.KW_ONLY
     duration: float
     name: str
+
+    GRAPH_CONFIGS: ClassVar[list[list[FigureGraphConfig]]] = [
+        [
+            FigureGraphConfig(
+                x="StrokeGateAngle",
+                y="Accel",
+                wrap=True,
+                repeat=1,
+                label_y=True,
+                label_x=False,
+            ),
+            FigureGraphConfig(
+                x="NormalizedTime",
+                y="Accel",
+                wrap=False,
+                repeat=1,
+                label_y=False,
+                label_x=False,
+            ),
+        ],
+        [
+            FigureGraphConfig(
+                x="StrokeGateAngle",
+                y="Speed",
+                wrap=True,
+                repeat=1,
+                label_y=True,
+                label_x=True,
+            ),
+            FigureGraphConfig(
+                x="NormalizedTime",
+                y="Speed",
+                wrap=False,
+                repeat=3,
+                label_y=False,
+                label_x=True,
+            ),
+        ],
+    ]
+
+    TITLE_MAPPING: ClassVar[dict[str, str]] = {
+        "StrokeGateAngle": "Stroke Gate Angle (deg)",
+        "NormalizedTime": "Normalized Time (%)",
+        "Speed": "Speed (m/s)",
+        "Accel": "Acceleration (m/s²)",
+    }
 
     def __post_init__(self) -> None:
         if len(self.df) == 0:
@@ -125,7 +181,7 @@ class AvgStroke:
             column = self.df[column_name]
         return column.values  # type: ignore
 
-    def generate_graph(self, ax: Axes, x: str, y: str, *, wrap: bool, repeat: int = 1) -> None:
+    def draw_line_on_graph(self, ax: Axes, x: str, y: str, *, wrap: bool, repeat: int = 1) -> None:
         """Plot line on `ax` showing data in `df` column `x` vs column `y`.
         `wrap` is a flag that when set, connects the first and last points
         otherwise, an additional point is added on the end."""
@@ -143,52 +199,38 @@ class AvgStroke:
         ax.plot(xs, ys, label=label)
 
     @classmethod
+    def _draw_graph(
+        cls,
+        ax: plt.Axes,
+        title_mapping: dict[str, str],
+        avg_strokes: list[Self],
+        config: FigureGraphConfig,
+    ) -> None:
+        if config.label_x:
+            ax.set_xlabel(title_mapping[config.x], fontsize=FONT_SIZE)
+        if config.label_y:
+            ax.set_ylabel(title_mapping[config.y], fontsize=FONT_SIZE)
+        for avg_stroke in avg_strokes:
+            avg_stroke.draw_line_on_graph(
+                ax=ax, x=config.x, y=config.y, wrap=config.wrap, repeat=config.repeat
+            )
+        cls._configure_graph_axis(ax)
+
+    @classmethod
     def generate_report_figure(cls, avg_strokes: list[Self]) -> Figure:
         """Generate 2x2 grid of graphs for report.
         The graphs display gate angle and normalized time against speed and acceleration."""
 
-        x_axes_and_wrap = [
-            ("StrokeGateAngle", True),
-            ("NormalizedTime", False),
-        ]
-
-        y_axes = ["Accel", "Speed"]
-        num_rows = len(y_axes)
-        num_cols = len(x_axes_and_wrap)
-
-        title_mapping = {
-            "StrokeGateAngle": "Stroke Gate Angle (deg)",
-            "NormalizedTime": "Normalized Time (%)",
-            "Speed": "Speed (m/s)",
-            "Accel": "Acceleration (m/s²)",
-        }
         fig, axs = plt.subplots(
-            nrows=num_rows,
-            ncols=num_cols,
-            sharex="col",
+            nrows=(len(cls.GRAPH_CONFIGS)),
+            ncols=(len(cls.GRAPH_CONFIGS[0])),
             sharey="row",
         )
 
-        for row, y_axis in enumerate(y_axes):
-            for col, (x_axis, wrap) in enumerate(x_axes_and_wrap):
-                ax = axs[row, col]
-                if row == num_rows - 1:
-                    ax.set_xlabel(title_mapping[x_axis], fontsize=FONT_SIZE)
-                if col == 0:
-                    ax.set_ylabel(title_mapping[y_axis], fontsize=FONT_SIZE)
-                for avg_stroke in avg_strokes:
-                    avg_stroke.generate_graph(ax=ax, x=x_axis, y=y_axis, wrap=wrap)
-
-                ax.set_facecolor("white")
-
-                for spine in ax.spines.values():
-                    spine.set_visible(True)
-                    spine.set_color("black")
-                    spine.set_linewidth(1)
-
-                ax.xaxis.set_tick_params(labelbottom=True)
-                ax.yaxis.set_tick_params(labelleft=True)
-                ax.grid(True, color="lightgray")
+        for row, row_configs in enumerate(cls.GRAPH_CONFIGS):
+            for col, config in enumerate(row_configs):
+                ax: plt.Axes = axs[row, col]
+                cls._draw_graph(ax, cls.TITLE_MAPPING, avg_strokes, config)
 
         [[ax, *_], *_] = axs
         handles, labels = ax.get_legend_handles_labels()
@@ -200,3 +242,16 @@ class AvgStroke:
         fig.tight_layout()
 
         return fig
+
+    @classmethod
+    def _configure_graph_axis(cls, ax: plt.Axes) -> None:
+        ax.set_facecolor("white")
+
+        for spine in ax.spines.values():
+            spine.set_visible(True)
+            spine.set_color("black")
+            spine.set_linewidth(1)
+
+        ax.xaxis.set_tick_params(labelbottom=True)
+        ax.yaxis.set_tick_params(labelleft=True)
+        ax.grid(True, color="lightgray")
