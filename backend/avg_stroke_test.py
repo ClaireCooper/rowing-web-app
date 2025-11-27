@@ -124,6 +124,19 @@ def test_generate_no_loop_graph(avg_stroke: AvgStroke):
     assert line.get_label() == avg_stroke.name.split(".")[0]
 
 
+def test_generate_repeated_graph(avg_stroke: AvgStroke):
+    fig, ax = plt.subplots(1, 1)
+    avg_stroke.generate_graph(ax=ax, x="NormalizedTime", y="Speed", wrap=False, repeat=3)
+    [line] = ax.get_lines()
+    xdata = np.array(line.get_xdata())
+    ydata = np.array(line.get_ydata())
+    np.testing.assert_array_equal(xdata, np.arange(301))
+    assert ydata[0] == ydata[-1]
+    np.testing.assert_array_equal(ydata[:100], ydata[100:200])
+    np.testing.assert_array_equal(ydata[100:200], ydata[200:300])
+    assert line.get_label() == avg_stroke.name.split(".")[0]
+
+
 def test_generate_loop_graph(avg_stroke: AvgStroke):
     fig, ax = plt.subplots(1, 1)
     avg_stroke.generate_graph(ax=ax, x="StrokeGateAngle", y="Accel", wrap=True)

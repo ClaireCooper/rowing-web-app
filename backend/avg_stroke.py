@@ -125,12 +125,14 @@ class AvgStroke:
             column = self.df[column_name]
         return column.values  # type: ignore
 
-    def generate_graph(self, ax: Axes, x: str, y: str, *, wrap: bool) -> None:
+    def generate_graph(self, ax: Axes, x: str, y: str, *, wrap: bool, repeat: int = 1) -> None:
         """Plot line on `ax` showing data in `df` column `x` vs column `y`.
         `wrap` is a flag that when set, connects the first and last points
         otherwise, an additional point is added on the end."""
-        xs = self.get_column_values(x)
-        ys = self.get_column_values(y)
+        unrepeated_xs = self.get_column_values(x)
+        repeated_xs = [unrepeated_xs + (unrepeated_xs[-1] + 1) * i for i in range(repeat)]
+        xs = np.concat(repeated_xs)
+        ys = np.tile(self.get_column_values(y), repeat)
         if wrap:
             extra_x = xs[0]
         else:
